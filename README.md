@@ -51,7 +51,6 @@ oben rechts.
 | `hardware/traegerplatine_gerber.zip` | Fertigungsdaten für den Leiterplattenhersteller (2 Lagen, 1,6 mm) |
 | `hardware/gerber/` | dieselben Gerber-Dateien einzeln |
 | `hardware/bilder/` | Ansichten der Platine und des Gehäuses |
-| `hardware/anprobe.pdf` | Vorderseite der Platine 1:1 zur Anprobe mit den echten Teilen |
 | `hardware/bohrschablone.pdf` | Schablone für Gehäuse und Klemmenabdeckung, 1:1 drucken |
 | `hardware/steckbrettplan.png` | Aufbau als Prototyp auf dem Steckbrett |
 

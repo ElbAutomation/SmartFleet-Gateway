@@ -15,10 +15,7 @@ Lage auf der Platine: In dieser Anleitung liegt die Platine so vor dir, dass die
 „SmartFleet Gateway V1.1“ steht unter dem WIZ850io, das Open-Source-Hardware-Logo
 unten rechts neben der Klemme. „Links“ ist die Seite der Klemme.
 
-Zur eigenen Anprobe: `anprobe.pdf` zeigt die Vorderseite der Platine im
-Maßstab 1:1 mit Maßbalken zum Nachmessen. Auf Karton geklebt und mit
-durchstochenen Löchern nimmt sie die echten Teile auf. Ansichten der bestückten
-Platine und des Gehäuses liegen im Ordner `bilder/`.
+Ansichten der bestückten Platine und des Gehäuses liegen im Ordner `bilder/`.
 
 ## 1. Teile prüfen
 
