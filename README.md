@@ -25,7 +25,7 @@ guide, CERN-OHL-P v2). Documentation and source comments are in German.*
 
 | Ordner | Was |
 |---|---|
-| `firmware/` | Firmware-Image für den XIAO ESP32S3 Plus auf der Trägerplatine |
+| `firmware/bin/` | Firmware-Image für den XIAO ESP32S3 Plus auf der Trägerplatine |
 | `firmware/src/` | Quelltext der Firmware (ESP-IDF) |
 | `hardware/` | Trägerplatine V1.1: Bauanleitung mit Stückliste, Fritzing-Projekt, Schaltplan, Gerber-Dateien, Bohrschablone |
 
@@ -61,7 +61,7 @@ Hinweise in der Bauanleitung beachten.
 
 ## Firmware
 
-`firmware/smartfleet-gateway-1.1.3-xiao-esp32s3.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
+`firmware/bin/smartfleet-gateway-1.1.3-xiao-esp32s3.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
 Anwendung) für den XIAO ESP32S3 Plus auf der Trägerplatine, Version 1.1.3.
 Es wird ab Adresse `0x0` geschrieben.
 
@@ -72,7 +72,7 @@ angeben, *Program*.
 **Mit esptool:**
 
 ```sh
-esptool.py --chip esp32s3 write_flash 0x0 smartfleet-gateway-1.1.3-xiao-esp32s3.bin
+esptool.py --chip esp32s3 write_flash 0x0 firmware/bin/smartfleet-gateway-1.1.3-xiao-esp32s3.bin
 ```
 
 Erkennt der Rechner den XIAO nicht: BOOT-Taster halten, USB-C einstecken,

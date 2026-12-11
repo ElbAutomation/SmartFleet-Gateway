@@ -104,8 +104,8 @@ unteren Klemmenraum. Rechts neben der Klemme ist der Weg frei: Ein gerader
 USB-C-Stecker passt, solange die Platine noch nicht im Gehäuse liegt oder die
 untere Klemmenabdeckung ab ist.
 
-Das Firmware-Image und die Anleitung zum Aufspielen liegen im Ordner
-`firmware/` des Repositories SmartFleet-Gateway.
+Das Firmware-Image liegt im Ordner `firmware/bin/` des Repositories
+SmartFleet-Gateway, die Anleitung zum Aufspielen steht in dessen README.
 
 **Über USB allein hat das WIZ850io keinen Strom.** LAN geht nur mit 24 V an J1.
 USB und 24 V gleichzeitig sind erlaubt: D3 verhindert, dass Strom in den
