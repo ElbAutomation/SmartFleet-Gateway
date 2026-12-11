@@ -35,12 +35,13 @@ guide, CERN-OHL-P v2). Documentation and source comments are in German.*
 - **LAN:** WIZnet WIZ850io (W5500 mit RJ45)
 - **Versorgung:** 24 V DC (12–28 V) über WAGO-243-Buchsenklemmen wie bei
   Loxone, Verpolschutz, Sicherung, Überspannungsschutz
-- **WLAN:** externe Stabantenne über RP-SMA-Buchse
+- **Netz:** LAN als Standard; WLAN (2,4 GHz) mit der dem XIAO beiliegenden Antenne
+  oder einer Antenne außen über die vorgesehene RP-SMA-Bohrung
 - **Gehäuse:** Camdenboss CNMB/2, 2 TE, nach DIN 43880
 - Nur Durchsteckbauteile und fertige Module, kein SMD-Löten
 
-24 V kommen unten links an, das Netzwerkkabel oben links, die Antenne sitzt
-oben rechts.
+24 V kommen unten links an, das Netzwerkkabel oben links; oben rechts ist
+Platz für eine Antenne außen.
 
 | Datei | Inhalt |
 |---|---|

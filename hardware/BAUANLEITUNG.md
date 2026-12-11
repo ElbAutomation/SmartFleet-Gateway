@@ -85,17 +85,23 @@ zuerst je einen Eckpin, prüf, ob das Modul flach aufliegt, dann den Rest.
    abtrennen, über die ganze Tiefe. Die RJ45 steht dort etwas über das
    Schulterdach, der Stecker kommt von oben durch die Stirnseite.
 3. **RP-SMA-Bohrung** 6,5 mm rechts in der oberen Stufe des Gehäuses (zwischen
-   oberem Klemmenraum und Front) nach Schablone 2.
-4. Einbaubuchse des Antennenkabels (Delock 88383) mit Mutter und Sicherungsring
-   befestigen.
+   oberem Klemmenraum und Front) nach Schablone 2. Sie nimmt bei Bedarf eine
+   Antenne für WLAN auf, siehe Abschnitt 6.
 
 ## 6. Antenne
 
-Den MHF-I-Stecker des Kabels **senkrecht** auf die U.FL-Buchse des XIAO
-drücken, bis er einrastet. Nicht schräg ansetzen, die Buchse ist klein.
-Die Stabantenne (Delock 88460) wird direkt auf die RP-SMA-Buchse geschraubt
-und zeigt nach oben, neben dem Netzwerkkabel. Sitzt darüber ein Kabelkanal,
-legst du sie mit dem Kippgelenk zur Seite.
+Standard ist LAN; Antenne und Antennenkabel stehen deshalb nicht in der
+Stückliste. Für die Einrichtung über das Einrichtungs-WLAN genügt die Antenne,
+die dem XIAO beiliegt: ihren MHF-I-Stecker **senkrecht** auf die U.FL-Buchse
+des XIAO drücken, bis er einrastet. Nicht schräg ansetzen, die Buchse ist klein.
+
+Soll das Gateway dauerhaft per WLAN arbeiten, gehört die Antenne nach außen:
+ein Antennenkabel mit RP-SMA-Einbaubuchse auf MHF I (z. B. Delock 88383) mit
+Mutter und Sicherungsring in der Bohrung aus Abschnitt 5 befestigen, den
+Stecker auf die U.FL-Buchse des XIAO drücken und eine RP-SMA-Stabantenne
+(z. B. Delock 88460) aufschrauben. Sie zeigt nach oben, neben dem
+Netzwerkkabel; sitzt darüber ein Kabelkanal, legst du sie mit dem Kippgelenk
+zur Seite.
 
 ## 7. Firmware aufspielen (Erstflash)
 
@@ -164,7 +170,5 @@ Projektdatei `traegerplatine.fzz` enthält dieselbe Ansicht in Fritzing.
 | M2 | 1 | WIZnet WIZ850io | W5500, RJ45 mit Übertrager | WIZnet WIZ850io | wird mit seinen Stiftleisten ohne Sockel flach eingelötet. Nicht bei Reichelt – auch im WIZnet-Shop: https://shop.wiznet.eu/en/wiz850io.html | — |
 |  | 1 | Stiftleiste 1 × 40, gerade, RM 2,54 | — | Econ Connect SL40G1 | 2 × 7 Stifte für den XIAO, falls er ohne Leisten kommt | [SL40G1](https://www.reichelt.de/de/de/shop/produkt/stiftleiste_1_x_40_polig_gerade_rastermass_2_54_mm-404316) · [SL 1X40G 2,54](https://www.reichelt.de/de/de/shop/produkt/40pol_stiftleiste_gerade_rm_2_54-19506) |
 |  | 1 | Hutschienengehäuse 2 TE, Bausatz | 36 × 90 × 58 mm | Camdenboss CNMB/2/KIT | Gehäuse, Deckel, Klemmenabdeckungen (perforiert), Sockel, Hutschienen- und Wandclip | [CNMB/2/KIT](https://www.reichelt.de/de/de/shop/produkt/leergehaeuse_58_x_36_x_90_mm_2_te-133936) |
-|  | 1 | Antennenkabel RP-SMA-Einbaubuchse auf MHF I (U.FL-kompatibel) | 35 cm, Gewinde 10 mm | Delock 88383 | Bohrung 6,5 mm rechts in der oberen Stufe (Bohrschablone). RP-SMA, nicht SMA: die Antenne hat einen RP-SMA-Stecker | [88383](https://www.reichelt.de/de/de/shop/produkt/antennenkabel_rp-sma_buchse_mhf_i_stecker_einbau-349327) |
-|  | 1 | WLAN-Stabantenne RP-SMA-Stecker mit Kippgelenk | 2,4/5 GHz, 2 dBi @ 2,4 GHz, 143 mm | Delock 88460 | direkt auf die RP-SMA-Buchse in der oberen Stufe, zeigt nach oben; mit dem Kippgelenk zur Seite legen, wenn darüber ein Kabelkanal sitzt. Ohne Kippgelenk: Delock 88394 (89 mm) | [88460](https://www.reichelt.de/de/de/shop/produkt/wlan_antenne_rp-sma-179738) · [88394](https://www.reichelt.de/de/de/shop/produkt/wlan_antenne_rp-sma-179727) |
 |  | 1 | Leiterplatte 86,5 × 33 mm, 2 Lagen, 1,6 mm, HASL bleifrei | — | — | Fertiger nach Wahl (z. B. JLCPCB) mit traegerplatine_gerber.zip | — |
 |  | 2 | Blechschraube ST 3,5 × 6,5 (No. 6 × 1/4"), Kopf höchstens 6,5 mm Durchmesser | — | — | für die Befestigungsdome des Gehäuses, Größe nach dem Camdenboss-Datenblatt CNMB; Loch in der Platine 3,8 mm | — |
