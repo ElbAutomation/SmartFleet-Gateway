@@ -26,7 +26,7 @@ guide, CERN-OHL-P v2). Documentation and source comments are in German.*
 | Ordner | Was |
 |---|---|
 | `firmware/` | Firmware-Image für den XIAO ESP32S3 Plus auf der Trägerplatine |
-| `firmware/quelltext/` | Quelltext der Firmware (ESP-IDF) |
+| `firmware/src/` | Quelltext der Firmware (ESP-IDF) |
 | `hardware/` | Trägerplatine V1.1: Bauanleitung mit Stückliste, Fritzing-Projekt, Schaltplan, Gerber-Dateien, Bohrschablone |
 
 ## Hardware
@@ -89,12 +89,12 @@ Trägerplatine ist sie noch nicht geprüft.
 
 ### Selbst bauen
 
-`firmware/quelltext/` ist ein ESP-IDF-Projekt (gebaut mit ESP-IDF 5.5.5). Die
+`firmware/src/` ist ein ESP-IDF-Projekt (gebaut mit ESP-IDF 5.5.5). Die
 Komponenten libsodium, mdns und expat holt der Component Manager beim ersten
 Bauen (`dependencies.lock`).
 
 ```sh
-cd firmware/quelltext
+cd firmware/src
 idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.board.traegerplatine" set-target esp32s3
 idf.py build merge-bin
 ```
