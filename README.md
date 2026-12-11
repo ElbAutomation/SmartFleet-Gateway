@@ -8,25 +8,33 @@ Schaltschrank. Es verbindet einen Loxone Miniserver vor Ort mit dem
 SmartFleet-Server des Loxone-Partners: Einrichtung über ein eigenes WLAN,
 danach Kopplung und Datenaustausch über LAN oder WLAN.
 
-*English: DIN-rail gateway (2 modules) that connects a Loxone Miniserver to a
-SmartFleet server. This repository holds the firmware image and the carrier
-board (Fritzing project, schematic, Gerber files, bill of materials and build
-guide, in German).*
+Firmware und Hardware sind offen: der Quelltext der Firmware steht unter der
+MIT-Lizenz, die Trägerplatine unter der CERN-OHL-P v2.
 
-![Trägerplatine, Vorderseite](hardware/bilder/platine_vorderseite.png)
+*English: DIN-rail gateway (2 modules) that connects a Loxone Miniserver to a
+SmartFleet server. Open source and open hardware: this repository holds the
+firmware image and its source code (ESP-IDF, MIT licence) and the carrier
+board (Fritzing project, schematic, Gerber files, bill of materials and build
+guide, CERN-OHL-P v2). Documentation and source comments are in German.*
+
+![Trägerplatine, bestückt](hardware/bilder/platine_3d_schraeg.png)
+
+![Im Gehäuse](hardware/bilder/gehaeuse_3d_schraeg.png)
 
 ## Inhalt
 
 | Ordner | Was |
 |---|---|
 | `firmware/` | Firmware-Image für den XIAO ESP32S3 Plus auf der Trägerplatine |
-| `hardware/` | Trägerplatine V1.0: Bauanleitung mit Stückliste, Fritzing-Projekt, Schaltplan, Gerber-Dateien, Bohrschablone |
+| `firmware/quelltext/` | Quelltext der Firmware (ESP-IDF) |
+| `hardware/` | Trägerplatine V1.1: Bauanleitung mit Stückliste, Fritzing-Projekt, Schaltplan, Gerber-Dateien, Bohrschablone |
 
 ## Hardware
 
 - **ESP:** Seeed Studio XIAO ESP32S3 Plus (16 MB Flash, 8 MB PSRAM, U.FL)
 - **LAN:** WIZnet WIZ850io (W5500 mit RJ45)
-- **Versorgung:** 24 V DC (12–28 V), Verpolschutz, Sicherung, Überspannungsschutz
+- **Versorgung:** 24 V DC (12–28 V) über WAGO-243-Buchsenklemmen wie bei
+  Loxone, Verpolschutz, Sicherung, Überspannungsschutz
 - **WLAN:** externe Stabantenne über RP-SMA-Buchse
 - **Gehäuse:** Camdenboss CNMB/2, 2 TE, nach DIN 43880
 - Nur Durchsteckbauteile und fertige Module, kein SMD-Löten
@@ -42,14 +50,15 @@ oben rechts.
 | `hardware/traegerplatine.fzz` | Fritzing-Projekt (Platine, Schaltplan, Steckbrett) |
 | `hardware/traegerplatine_gerber.zip` | Fertigungsdaten für den Leiterplattenhersteller (2 Lagen, 1,6 mm) |
 | `hardware/gerber/` | dieselben Gerber-Dateien einzeln |
-| `hardware/bilder/` | Ansicht der Platine aus den Gerber-Dateien |
+| `hardware/bilder/` | Ansichten der Platine und des Gehäuses |
+| `hardware/anprobe.pdf` | Vorderseite der Platine 1:1 zur Anprobe mit den echten Teilen |
 | `hardware/bohrschablone.pdf` | Schablone für Gehäuse und Klemmenabdeckung, 1:1 drucken |
 | `hardware/steckbrettplan.png` | Aufbau als Prototyp auf dem Steckbrett |
-| `hardware/steckbrett_usb.fzz`, `hardware/steckbrett_usb.png` | kleinster Aufbau: nur XIAO und WIZ850io, Strom über USB |
 
-**Stand:** Entwurf V1.0. Die Maße stammen aus den Datenblättern; die Anprobe
-mit den echten Teilen steht noch aus. Vor dem Bestellen der Platine und vor
-dem Schneiden am Gehäuse die Hinweise in der Bauanleitung beachten.
+**Stand:** V1.1. Die Anprobe mit den echten Teilen, der Aufbau auf dem
+Steckbrett und die Designprüfung (DRC) in Fritzing sind bestanden. Eine
+gefertigte Platine ist noch nicht aufgebaut. Vor dem Schneiden am Gehäuse die
+Hinweise in der Bauanleitung beachten.
 
 ## Firmware
 
@@ -73,10 +82,26 @@ loslassen. Über USB allein hat das WIZ850io keinen Strom — LAN geht erst mit
 
 Nach dem Aufspielen erscheint das Einrichtungs-WLAN `SmartFleet-XXXX`; weiter
 im Handbuch. Weitere Versionen spielt das Gerät über das Netz ein; es nimmt
-nur signierte Images an.
+nur Images an, die mit dem Schlüssel des Projekts signiert sind.
 
 **Stand:** Die Firmware läuft auf einem ESP32-S3-Testboard. Auf der
 Trägerplatine ist sie noch nicht geprüft.
+
+### Selbst bauen
+
+`firmware/quelltext/` ist ein ESP-IDF-Projekt (gebaut mit ESP-IDF 5.5.5). Die
+Komponenten libsodium, mdns und expat holt der Component Manager beim ersten
+Bauen (`dependencies.lock`).
+
+```sh
+cd firmware/quelltext
+idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.board.traegerplatine" set-target esp32s3
+idf.py build merge-bin
+```
+
+Das Gesamtimage liegt danach unter `build/merged-binary.bin` und wird wie oben
+ab `0x0` geschrieben. Ein selbst gebautes Image läuft wie das fertige; Updates
+über das Netz bekommt es weiterhin nur als signierte Images des Projekts.
 
 ## Pinbelegung XIAO ↔ WIZ850io
 
@@ -90,6 +115,19 @@ Trägerplatine ist sie noch nicht geprüft.
 | INT | D3 | 4 |
 | Taster | BOOT | 0 |
 | LED | — | 21 |
+
+## Lizenz
+
+- **Firmware** (Quelltext und Image): MIT, siehe [`firmware/LICENSE`](firmware/LICENSE).
+- **Hardware** (Fritzing-Projekt, Schaltplan, Gerber-Dateien, Bohrschablone,
+  Bauanleitung, Bilder): CERN Open Hardware Licence Version 2 – Permissive
+  (CERN-OHL-P v2), siehe [`hardware/LICENSE`](hardware/LICENSE).
+- **Fremde Bestandteile** behalten ihre eigene Lizenz: TweetNaCl-js
+  (`components/fm_web/www/nacl-fast.min.js`, Public Domain), zxcvbn-ts
+  (`components/fm_web/extern/vault-zxcvbn.js`, MIT), Wortliste aus
+  dys2p/wordlists-de (`components/fm_web/extern/vault-wortliste.js`,
+  Unlicense/CC0/BSD-3), dazu ESP-IDF (Apache 2.0) und die Komponenten
+  libsodium (ISC), mdns (Apache 2.0) und expat (MIT).
 
 ---
 

@@ -1,0 +1,77 @@
+menu "SmartFleet"
+
+    config FM_FW_VERSION
+        string "Firmware-Version"
+        default "1.1.3"
+        help
+            X.Y.Z wie in der Versionsliste (downloads/gateway/index.txt). Das
+            Entwicklungsprofil haengt -dev an; eine solche Version gilt als
+            aelter als jede Version der Liste.
+
+    config FM_DEV_OTA
+        bool "Entwicklungs-Build: Upload ohne Signatur, Testendpunkte"
+        default n
+        help
+            Nur im Entwicklungsprofil (sdkconfig.dev). Release-Builds holen
+            Updates signiert von der Downloadquelle; tests/esp32/build.sh
+            bricht ab, wenn ein Release-Build diese Option traegt.
+
+    config FM_UPDATE_INDEX_URL
+        string "Adresse der Versionsliste (nur Entwicklung)"
+        default "https://smartfleetmanager.de/downloads/gateway/index.txt"
+        depends on FM_DEV_OTA
+        help
+            Fuer den Durchstich gegen eine lokale Quelle; dort darf die Adresse
+            auch http:// sein. Release-Builds nutzen fest die Downloadquelle.
+
+    config FM_UPDATE_TESTSCHLUESSEL
+        bool "Testschluessel statt Release-Schluessel (nur Entwicklung)"
+        default n
+        depends on FM_DEV_OTA
+
+    config FM_DEV_KEIN_SYNC
+        bool "Nie synchronisieren (nur Durchstich des Rueckfalls)"
+        default n
+        depends on FM_DEV_OTA
+        help
+            Baut eine Firmware, die startet, aber keinen Sync schafft - der
+            Bootloader muss danach auf die vorige Version zurueckfallen.
+
+    config FM_HAS_ETH
+        bool "Board hat Ethernet (W5500 ueber SPI)"
+        default n
+
+    # Vorgaben = Traegerplatine bzw. XIAO ESP32S3 mit WIZ850io auf dem Steckbrett
+    # (CS D10, SCLK D9, MOSI D8, MISO D1, RST D0, INT D3), wie
+    # sdkconfig.board.traegerplatine. Bis 1.0.0 standen hier die Pins des
+    # frueheren ESP32-S3-DevKits.
+    if FM_HAS_ETH
+        config FM_ETH_MISO
+            int "W5500 MISO"
+            default 2
+        config FM_ETH_MOSI
+            int "W5500 MOSI"
+            default 7
+        config FM_ETH_SCLK
+            int "W5500 SCLK"
+            default 8
+        config FM_ETH_CS
+            int "W5500 CS"
+            default 9
+        config FM_ETH_RST
+            int "W5500 RST"
+            default 1
+        config FM_ETH_INT
+            int "W5500 INT"
+            default 4
+    endif
+
+    config FM_BUTTON_GPIO
+        int "Taster (aktiv low)"
+        default 0
+
+    config FM_LED_GPIO
+        int "Status-LED (-1 = keine)"
+        default -1
+
+endmenu

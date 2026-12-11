@@ -1,18 +1,24 @@
-# SmartFleet Gateway — Bauanleitung Trägerplatine V1.0
+# SmartFleet Gateway — Bauanleitung Trägerplatine V1.1
 
 Ein Hutschienengerät mit 2 TE: XIAO ESP32S3 Plus und WIZ850io werden ohne
 Sockel direkt auf eine Trägerplatine gelötet, die nur Durchsteckbauteile trägt.
 Du lötest keine SMD-Teile.
 
-**Stand:** Die Maße stammen aus den Datenblättern. Bevor du Platinen bestellst
-oder ins Gehäuse schneidest, gehört eine Anprobe mit den echten Teilen dazu:
-Passen RJ45-Stecker, Klemmenabdeckung, SMA-Buchse und USB-C-Stecker so, wie
-hier beschrieben?
+**Stand:** V1.1. Die Anprobe mit den echten Teilen auf dem 1:1-Ausdruck, der
+komplette Aufbau auf dem Steckbrett mit Messung der Spannungen und die
+Designprüfung (DRC) in Fritzing sind bestanden. Eine gefertigte Platine ist
+noch nicht aufgebaut. Die WAGO-Klemmen selbst waren bei der Anprobe nicht
+dabei; ihre Maße stammen aus dem Datenblatt.
 
 Lage auf der Platine: In dieser Anleitung liegt die Platine so vor dir, dass die
 **Klemme unten links** und das **WIZ850io oben links** liegt; der Schriftzug
-„SmartFleet Gateway V1.0“ steht unten rechts neben der Klemme.
-„Links“ ist die Seite der Klemme.
+„SmartFleet Gateway V1.1“ steht unter dem WIZ850io, das Open-Source-Hardware-Logo
+unten rechts neben der Klemme. „Links“ ist die Seite der Klemme.
+
+Zur eigenen Anprobe: `anprobe.pdf` zeigt die Vorderseite der Platine im
+Maßstab 1:1 mit Maßbalken zum Nachmessen. Auf Karton geklebt und mit
+durchstochenen Löchern nimmt sie die echten Teile auf. Ansichten der bestückten
+Platine und des Gehäuses liegen im Ordner `bilder/`.
 
 ## 1. Teile prüfen
 
@@ -33,12 +39,12 @@ Du brauchst: Lötkolben, Lötzinn, Seitenschneider, Multimeter, Labornetzteil od
 | 1 | D1, D2 (links, senkrecht) | **Ring nach oben.** D1 ist die 1N5819, D2 die dickere P6KE33A |
 | 2 | D3 (über dem XIAO, links neben U1, waagerecht) | 1N5819, **Ring nach links** |
 | 3 | F1 | PTC, beliebig herum |
-| 4 | C2 (über D3) | **Liegend:** Plusbein links, Minusbein rechts, Beine 90° biegen, Körper flach nach **oben** auf die Platine legen |
+| 4 | C2 (über D3) | **Liegend:** Plusbein links (eckiges Pad, „+“), Minusbein rechts (Streifen im Kreis), Beine 90° biegen, Körper flach nach **oben** auf die Platine legen |
 | 5 | U2 (oben rechts, neben der RJ45) | MCP1702 im TO-92: die beiden **äußeren Beinchen auf 2,54 mm aufbiegen**. **Flache Seite nach unten**, wie die gerade Linie im Bestückungsdruck. Höchstens 8 mm hoch, er sitzt unter dem Schulterdach |
 | 6 | C3 (oben rechts, über U2), C4 (rechts neben dem WIZ850io) | Keramik 1 µF, beliebig herum, stehend bis auf die Platine. Hat das Teil Raster 2,54 (KEMET C315), die Beinchen auf 5,08 mm aufbiegen |
-| 7 | C1 (links) | Stehend, **Minusstreifen nach oben** |
-| 8 | U1 (Mitte, über dem XIAO) | Traco TSR 1-2450. Der **Punkt am Wandler** (Pin 1) gehört zum **Punkt im Bestückungsdruck**; Pin 1 liegt links |
-| 9 | J1 (unten links) | Klemme mit der **Leitereinführung zum unteren Platinenrand** |
+| 7 | C1 (links) | Stehend, **Minusstreifen nach oben**, wie der Streifen im Bestückungsdruck |
+| 8 | U1 (Mitte, über dem XIAO) | Traco TSR 1-2450. **Bedruckte Seite nach unten** zum XIAO, zur dicken Linie im Bestückungsdruck. Pin 1 (+Vin, Punkt) liegt dann links, der Körper steht über der Pinreihe |
+| 9 | J1 (unten links) | Zwei Lötstifte WAGO 243-131 senkrecht einlöten. Darauf stecken die Buchsenklemmen wie bei Loxone: **links orange (+24 V), rechts grau oder weiß (GND)**, Leitereinführung zum unteren Platinenrand. Die beiden Klemmen rasten seitlich ineinander. Statt der WAGO-Klemmen passt die Loxone Klemme 24V |
 
 Die beiden Module kommen erst nach der Prüfung in Abschnitt 3 dran.
 
@@ -46,7 +52,7 @@ Die beiden Module kommen erst nach der Prüfung in Abschnitt 3 dran.
 
 Die Module sind noch **nicht** eingelötet. Gemessen wird an ihren Lötaugen.
 
-1. 24 V an J1 anlegen (+ links, − rechts).
+1. 24 V an J1 anlegen: + in die linke (orange) Klemme, − in die rechte.
 2. 5-V-Zweig messen: linke XIAO-Reihe, **unterstes Lötauge** (5V) gegen das
    darüber (GND). Erwartet: **4,6–5,0 V**.
 3. 3,3-V-Zweig messen: rechte WIZ-Reihe, **zweites und drittes Lötauge von
@@ -113,9 +119,11 @@ Spätere Updates kommen über das Netz.
 ## 8. Einbau und Anschluss
 
 1. Platine in die untere Platinenebene des Gehäuses einlegen und an den beiden
-   Befestigungsdomen festschrauben (Schraubengröße nach der Anprobe).
+   Befestigungsdomen festschrauben: Blechschraube ST 3,5 × 6,5 (No. 6 × 1/4",
+   wie im Gehäusedatenblatt), Kopf höchstens 6,5 mm Durchmesser. Gewindeschrauben
+   M3 sind zu locker, M4 passt nicht in den Dom.
 2. Deckel aufsetzen, Gehäuse auf die Hutschiene.
-3. **24 V** (12–28 V) an die Klemme, **Netzwerkkabel** von oben in die RJ45.
+3. **24 V** (12–28 V) von unten in die Klemmen stecken (orange +, grau/weiß −; nur eindrähtig, 0,25–0,8 mm², 5–6 mm abisoliert), **Netzwerkkabel** von oben in die RJ45. Zum Lösen der Leiter die Klemme vom Stift ziehen und den Leiter drehend herausziehen.
 4. Das Einrichtungs-WLAN `SmartFleet-XXXX` erscheint. Weiter mit der
    Einrichtung, siehe Handbuch zum SmartFleet Gateway.
 
@@ -125,46 +133,26 @@ Zum Ausprobieren vor der Platine: `steckbrettplan.png` zeigt den kompletten
 Aufbau auf einem Breadboard mit 830 Kontakten (63 Spalten, Reihen A–J). Die
 Projektdatei `traegerplatine.fzz` enthält dieselbe Ansicht in Fritzing.
 
-- **Schienen:** unten außen GND, unten innen VIN (nach der Verpoldiode), oben
-  außen GND; oben innen bleibt frei.
+- **Schienen** wie ihre Farbstreifen: unten außen (rot) VIN nach der
+  Verpoldiode, unten innen (blau) GND, oben außen (blau) GND; oben innen
+  bleibt frei.
+- U1 (TSR) steckt in Reihe E, Spalten 17–19: bedruckte Seite zum Mittelsteg,
+  Pin 1 (+Vin) in Spalte 19, der Körper steht über den Reihen D und C.
 - XIAO (USB-C links) und WIZ850io (RJ45 rechts) überbrücken jeweils den
   Mittelsteg.
 - C1 steckt direkt zwischen den beiden unteren Schienen. U2 (MCP1702) sitzt
   mit C3 und C4 in den Spalten 27–30.
-- **24 V am einfachsten mit zwei Drahtbrücken zuführen** (+ in Spalte 2,
-  − in Spalte 4) statt über die Klemme J1. Ob deren Stifte in die Kontakte
-  deines Steckbretts passen, hängt vom Brett ab.
-
-### Nur XIAO und WIZ850io, Versorgung über USB
-
-`steckbrett_usb.fzz` (Bild: `steckbrett_usb.png`) zeigt den kleinsten Aufbau ohne 24-V-Teil: Strom
-kommt über USB-C am XIAO, das WIZ850io hängt an dessen 3V3-Pin. Die Signale
-liegen auf denselben Pins wie auf der Platine, die Firmware mit dem Profil
-`sdkconfig.board.traegerplatine` läuft unverändert.
-
-| XIAO | WIZ850io |
-|---|---|
-| D10 | J1-5 SCSn |
-| D9 | J1-4 SCLK |
-| D8 | J1-3 MOSI |
-| D1 | J2-6 MISO |
-| D0 | J2-5 RSTn |
-| D3 | J1-6 INTn |
-| 3V3 | J2-2, J2-3 |
-| GND | J1-1, J1-2, J2-1 |
-
-- **Schienen:** GND an den blauen Linien, 3,3 V an den roten; die Brücken in
-  Spalte 3 verbinden oben und unten. Hat dein Brett in der Mitte geteilte
-  Schienen, gilt das nur für die linke Hälfte, und die reicht.
-- Für den 3V3-Ausgang des XIAO nennt Seeed keinen Höchststrom. Startet das
-  Gerät unter Last neu (Brownout im Log), das WIZ850io über einen eigenen
-  MCP1702 am 5V-Pin des XIAO versorgen, wie auf der Platine.
+- **24 V mit zwei Drahtbrücken zuführen** (+ in Spalte 2, − in Spalte 4).
+  Die WAGO-Klemmen von J1 passen mit ihrem Raster 5,75 mm nicht ins
+  Steckbrett; der Plan zeigt J1 deshalb auf dem 0,1-Zoll-Raster.
 
 ## Stückliste
 
 | Bez. | Anz. | Teil | Wert | Hersteller-Nr. | Bemerkung | Reichelt |
 |---|---|---|---|---|---|---|
-| J1 | 1 | Leiterplattenklemme 2-polig, Raster 5,08 mm | Höhe 10,1 mm | Degson DG127-5.08-02P-14-00A(H) | Bauhöhe höchstens 10,5 mm (Klemmenraum) – Phoenix MKDS 1,5/2-5,08 ist mit 17,3 mm zu hoch. Ersatz: RIA AKL 101-02 (10 mm) | [DG127-5.08-02P-14-00A(H)](https://www.reichelt.de/de/de/shop/produkt/leiterplattenklemme_2_polig_rm_5_08_mm-276156) · [31101102](https://www.reichelt.de/de/de/shop/produkt/anschlussklemme_2-pol_2_mm_rm_5_08-36605) |
+| J1 | 2 | Lötstift für WAGO-Buchsenklemmen 243, Ø 1 mm | für Leiterplatten bis 2 mm | WAGO 243-131 | 24-V-Anschluss wie bei Loxone: zwei Stifte im Raster 5,75 mm einlöten (Bohrung 1,2 mm), darauf steckt je eine Buchsenklemme. Links + (orange), rechts GND (grau/weiß) | [243-131](https://www.reichelt.de/de/de/shop/produkt/wago_loetstifte_fuer_buchsenklemmen-67263) |
+|  | 1 | Buchsenklemme für Leiterplatten, 4 Leiter, orange (+24 V) | eindrähtig 0,25–0,8 mm², 10 mm hoch | WAGO 243-723 | steckt auf dem linken Stift von J1, Leiter von unten. Statt der beiden WAGO-Klemmen passt die Loxone Klemme 24V (Art.-Nr. 200359, orange/weiß, nicht bei Reichelt) | [243-723](https://www.reichelt.de/de/de/shop/produkt/wago_buchsenklemme_f_leiterplatte_orange-67261) |
+|  | 1 | Buchsenklemme für Leiterplatten, 4 Leiter, grau (GND) | eindrähtig 0,25–0,8 mm², 10 mm hoch | WAGO 243-721 | steckt auf dem rechten Stift von J1; mit der orangen Klemme über die Schwalbenschwanzverrastung verbinden | [243-721](https://www.reichelt.de/de/de/shop/produkt/wago_buchsenklemme_f_leiterplatte_grau-67259) |
 | F1 | 1 | Rückstellende Sicherung (PTC), radial | 0,5 A Halten / 1 A Auslösen, 60 V | Littelfuse RXEF050 | Ersatz: Bourns MF-R050 (0,5 A, 60 V) | [RXEF050](https://www.reichelt.de/de/de/shop/produkt/rueckstellende_sicherungen_1_a-242422) · [MF-R050](https://www.reichelt.de/de/de/shop/produkt/ptc_widerstand_750_mw_770_mohm_60_v-240126) |
 | D1 | 1 | Schottky-Diode, DO-41 | 40 V, 1 A | 1N5819 | Verpolschutz – Ring = Kathode. Ersatz: SB140 im DO-41 (nicht DO-15) | [1N5819](https://www.reichelt.de/de/de/shop/produkt/schottkydiode_40_v_1_a_do-41-41850) · [SB140](https://www.reichelt.de/de/de/shop/produkt/schottkydiode_40_v_1_a_do-41-16024) |
 | D2 | 1 | TVS-Diode unidirektional, DO-15 | 33 V, 600 W | Littelfuse P6KE33A | Raster 10,16 mm – Ring = Kathode (an VIN). Ersatz: P6KE33A eines anderen Herstellers | [P6KE33A](https://www.reichelt.de/de/de/shop/produkt/tvs-diode_unidirectional_33_v_600_w_do-204ac_do-15-42013) |
@@ -182,4 +170,4 @@ liegen auf denselben Pins wie auf der Platine, die Firmware mit dem Profil
 |  | 1 | Antennenkabel RP-SMA-Einbaubuchse auf MHF I (U.FL-kompatibel) | 35 cm, Gewinde 10 mm | Delock 88383 | Bohrung 6,5 mm rechts in der oberen Stufe (Bohrschablone). RP-SMA, nicht SMA: die Antenne hat einen RP-SMA-Stecker | [88383](https://www.reichelt.de/de/de/shop/produkt/antennenkabel_rp-sma_buchse_mhf_i_stecker_einbau-349327) |
 |  | 1 | WLAN-Stabantenne RP-SMA-Stecker mit Kippgelenk | 2,4/5 GHz, 2 dBi @ 2,4 GHz, 143 mm | Delock 88460 | direkt auf die RP-SMA-Buchse in der oberen Stufe, zeigt nach oben; mit dem Kippgelenk zur Seite legen, wenn darüber ein Kabelkanal sitzt. Ohne Kippgelenk: Delock 88394 (89 mm) | [88460](https://www.reichelt.de/de/de/shop/produkt/wlan_antenne_rp-sma-179738) · [88394](https://www.reichelt.de/de/de/shop/produkt/wlan_antenne_rp-sma-179727) |
 |  | 1 | Leiterplatte 86,5 × 33 mm, 2 Lagen, 1,6 mm, HASL bleifrei | — | — | Fertiger nach Wahl (z. B. JLCPCB) mit traegerplatine_gerber.zip | — |
-|  | 2 | Schraube für die Befestigungsdome des Gehäuses | — | — | Größe nach der Anprobe – Lochdurchmesser auf der Platine 3,2 mm | — |
+|  | 2 | Blechschraube ST 3,5 × 6,5 (No. 6 × 1/4"), Kopf höchstens 6,5 mm Durchmesser | — | — | für die Befestigungsdome des Gehäuses, Größe nach dem Camdenboss-Datenblatt CNMB; Loch in der Platine 3,8 mm | — |

@@ -1,0 +1,14 @@
+# Board-Profil SmartFleet Gateway V1.0: XIAO ESP32S3 Plus auf der Traegerplatine
+# (Spec 2026-10-05-esp32-p5a-traegerplatine-design, Abschnitt 4). Zusaetzlich zu
+# sdkconfig.defaults und sdkconfig.defaults.esp32s3:
+#   SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.board.traegerplatine"
+# W5500 am XIAO: CS D10, SCLK D9, MOSI D8, MISO D1, RST D0, INT D3
+CONFIG_FM_ETH_MISO=2
+CONFIG_FM_ETH_MOSI=7
+CONFIG_FM_ETH_SCLK=8
+CONFIG_FM_ETH_CS=9
+CONFIG_FM_ETH_RST=1
+CONFIG_FM_ETH_INT=4
+# BOOT-Taster des XIAO; LED an GPIO 21, aktiv low (von der Firmware noch nicht genutzt)
+CONFIG_FM_BUTTON_GPIO=0
+CONFIG_FM_LED_GPIO=21

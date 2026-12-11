@@ -1,0 +1,4 @@
+firmware/quelltext/build/
+firmware/quelltext/managed_components/
+firmware/quelltext/sdkconfig
+firmware/quelltext/sdkconfig.old

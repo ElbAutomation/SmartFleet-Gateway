@@ -1,0 +1,25 @@
+CONFIG_SPIRAM_MODE_OCT=y
+# 80 statt 40 MHz: grosse Puffer (LoxAPP3.json, cJSON) liegen im PSRAM
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# mbedTLS gemischt (malloc): kleine Teile intern, Puffer ab 16 KB im PSRAM.
+# Ganz im PSRAM (EXTERNAL) dauerte ein Handshake bis 13 s; ganz intern lag der
+# interne RAM waehrend eines Backups mit Charts im Tiefpunkt bei 48 Byte (bis zu
+# vier TLS-Verbindungen zu je rund 35 KB). Gemessen am XIAO mit W5500
+# (2026-10-09): frei waehrend des Backups 98-105 statt 64-70 KB, Antwortzeit
+# Miniserver 390-440 ms, Backup gleich schnell. MBEDTLS_DYNAMIC_BUFFER liess
+# unter Backup-Last alle Verbindungen scheitern.
+CONFIG_MBEDTLS_DEFAULT_MEM_ALLOC=y
+# malloc ab 4 KB in den PSRAM statt ab 16 KB (Vorgabe der ESP-IDF): Backup,
+# Fernwartung und Netz pruefen zugleich liessen den internen RAM bis 7 KB
+# auslaufen, AES fand keinen DMA-Puffer mehr, das Backup brach ab. Gemessen am
+# XIAO mit W5500 (2026-10-17): Tiefpunkt nach dem Start 71 statt 47 KB, im
+# Backup mit Netz pruefen und Update-Suche 43 statt 40 KB, Backup 851 statt
+# 826 s, Antwort des Servers in Netz pruefen 2,15 statt 2,07 s. Backup neben
+# offener Fernwartung, viermal Netz pruefen und zweimal Update-Suche: Tiefpunkt
+# 24,8 KB ohne Fehlversuch, Backup vollstaendig (vorher 7 KB, Abbruch).
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
+# Zielboard (z. B. Waveshare ESP32-S3-ETH): W5500 ueber SPI
+CONFIG_FM_HAS_ETH=y
+CONFIG_ETH_USE_SPI_ETHERNET=y
+CONFIG_ETH_SPI_ETHERNET_W5500=y

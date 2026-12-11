@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartFleet-Gateway</title>
+<style>
+/* Einrichtungsseite des ESP32-Clients, Variante A (Schritte) - gewaehlt am
+   2026-10-05 aus dem Artefakt "ESP32-Einrichtung". Tokens wie fm.css der
+   Partner-UI; Systemschrift, weil im Einrichtungs-WLAN kein Internet ist.
+   Nur hell (Nutzerentscheidung 2026-10-10: kein Dark Mode fuer das Gateway). */
+:root {
+  --bg: #f3f6f4; --card: #ffffff; --text: #182620; --muted: #5c6d65; --border: #dde5e0;
+  --accent: #2e7d4f; --accent-strong: #1f6b40; --accent-soft: #e7f3ec; --accent-text: #ffffff;
+  --danger: #b3422e; --danger-bg: #fdecea; --warn: #9a6600; --warn-bg: #fdf6e3;
+  --info: #2563a8; --info-bg: #eaf1fb; --off: #eef1ef; --dev: #7c3aed; --dev-bg: #f1eafd; --bar: #e4ebe7;
+  --shadow: 0 1px 2px rgba(15,30,20,.06), 0 4px 14px rgba(15,30,20,.05);
+  --r: 10px; --r-sm: 7px;
+  --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--sans); padding-inline: 16px; padding-block: 16px 48px; }
+.geraet { max-width: 30rem; margin: 0 auto; display: grid; gap: 14px; }
+.kopf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Fernwartung (Spec P4b, 15): schmales Band ueber dem Kopf */
+.fern-band { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; padding: 7px 12px; border-radius: var(--r-sm); background: var(--info-bg); color: var(--info); font-size: .85rem; }
+.fern-band svg { width: 18px; height: 18px; flex: none; }
+.fern-band b { font-weight: 600; }
+.fern-band .bis { margin-left: auto; font-variant-numeric: tabular-nums; }
+.fern-uebertragung { display: none; align-items: center; gap: 6px; }
+.fern-laeuft .fern-uebertragung { display: inline-flex; }
+.marke { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.marke svg { width: 22px; height: 22px; }
+.kopf .name { font-family: var(--mono); font-size: .82rem; color: var(--muted); }
+.kopf .rechts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: .72rem; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--off); color: var(--muted); white-space: nowrap; }
+.chip.dev { background: var(--dev-bg); color: var(--dev); }
+.chip.ap { background: var(--info-bg); color: var(--info); }
+.chip.ok { background: var(--accent-soft); color: var(--accent-strong); }
+.stepper { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: .82rem; }
+.stepper .s { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+.stepper .s b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--border); font-weight: 600; font-size: .8rem; flex: none; }
+.stepper .s.an { color: var(--text); }
+.stepper .s.an b { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.stepper .s.fertig b { border-color: var(--accent); color: var(--accent); }
+.stepper .linie { width: 28px; height: 1.5px; background: var(--border); }
+.stepper.drei { grid-template-columns: 1fr auto 1fr auto 1fr; }
+button.s { font: inherit; color: inherit; width: 100%; min-height: 44px; padding: 6px 8px; background: none; border: 0; border-radius: var(--r-sm);
+  border-bottom: 2px solid transparent; text-align: left; }
+button.s:hover { background: var(--off); }
+button.s[aria-current="step"] { border-bottom-color: var(--accent); }
+.stepper .s.fertig.an b { background: var(--accent); color: var(--accent-text); }
+.stepper .s span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karte { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; display: grid; gap: 14px; }
+.karte h2 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+.karte .unter { margin: -8px 0 0; color: var(--muted); font-size: .88rem; }
+.reiter { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.reiter button { font: inherit; padding: 9px; border: 0; background: var(--card); color: var(--muted); display: flex; gap: 6px; align-items: center; justify-content: center; }
+.reiter button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+.reiter button[disabled] { opacity: .45; }
+.reiter svg { width: 18px; height: 18px; }
+.netze { display: grid; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.netz { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-top: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; text-align: left; }
+.netz:first-child { border-top: 0; }
+.netz[aria-pressed="true"] { background: var(--accent-soft); }
+.netz .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.netz .db { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.balken { display: inline-flex; align-items: end; gap: 2px; height: 14px; }
+.balken i { width: 4px; background: var(--bar); border-radius: 1px; }
+.balken i.v { background: var(--accent); }
+.schloss { width: 14px; height: 14px; color: var(--muted); flex: none; }
+.feld { display: grid; gap: 5px; }
+.feld label { font-size: .85rem; font-weight: 500; }
+.feld input, .feld textarea, .feld select { font: inherit; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--card); color: var(--text); width: 100%; }
+.feld textarea { font-family: var(--mono); font-size: .8rem; min-height: 4.5rem; resize: vertical; word-break: break-all; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hilfe { font-size: .8rem; color: var(--muted); }
+.hilfe button { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; }
+.reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reihe.drei { grid-template-columns: 2fr 1fr 1fr; }
+@media (max-width: 420px) { .reihe, .reihe.drei { grid-template-columns: 1fr; } }
+.schalter { display: flex; align-items: center; gap: 10px; font: inherit; font-size: .9rem; background: none; border: 0; padding: 0; color: var(--text); text-align: left; }
+.schalter .spur { width: 36px; height: 20px; border-radius: 99px; background: var(--accent); position: relative; flex: none; }
+.schalter .spur::after { content: ""; position: absolute; top: 2px; left: 18px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); }
+.schalter.aus .spur { background: var(--border); }
+.schalter.aus .spur::after { left: 2px; }
+.knoepfe { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.knoepfe.links { justify-content: flex-start; }
+.btn { font: inherit; font-weight: 500; padding: 9px 16px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.btn.primaer { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.gefahr { color: var(--danger); }
+.btn[disabled] { opacity: .55; }
+.btn[aria-busy="true"] { opacity: 1; display: inline-flex; align-items: center; gap: 8px; }
+.dreh { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dreh .8s linear infinite; flex: none; }
+@media (prefers-reduced-motion: reduce) { .dreh { animation-duration: 2.4s; } }
+.meldungen { display: grid; gap: 8px; }
+.meldungen:empty { display: none; }
+.meldung { display: flex; gap: 10px; align-items: start; padding: 10px 12px; border-radius: var(--r-sm); font-size: .88rem; }
+.meldung svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.meldung p { margin: 0; flex: 1; }
+.meldung .x { background: none; border: 0; color: inherit; padding: 0 2px; font-size: 1rem; line-height: 1; }
+.meldung.ok { background: var(--accent-soft); color: var(--accent-strong); }
+.meldung.fehler { background: var(--danger-bg); color: var(--danger); }
+.meldung.warn { background: var(--warn-bg); color: var(--warn); }
+.meldung.info { background: var(--info-bg); color: var(--info); }
+.lauf { display: grid; justify-items: center; gap: 10px; padding: 18px 0 6px; text-align: center; }
+.kreis { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--bar); border-top-color: var(--accent); animation: dreh 1s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kreis { animation: none; } }
+.ergebnis { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: .9rem; margin: 0; }
+.ergebnis dt { color: var(--muted); }
+.ergebnis dd { margin: 0; font-family: var(--mono); font-size: .85rem; word-break: break-all; }
+.ms { display: grid; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.ms-z { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--border); }
+.ms-z:first-child { border-top: 0; }
+.ms-z .nr { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.ms-z .t { min-width: 0; }
+.ms-z .t div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-z .t small { color: var(--muted); font-family: var(--mono); font-size: .75rem; }
+.punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+.punkt.aus { background: var(--danger); }
+.punkt.grau { background: var(--border); }
+.icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--card); color: var(--muted); padding: 0; }
+.icon-btn svg { width: 18px; height: 18px; }
+.status-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kachel { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.kachel small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.kachel span { font-weight: 600; overflow-wrap: anywhere; }
+.kachel span.mono { font-family: var(--mono); font-weight: 500; font-size: .85rem; }
+/* Kachel mit Button rechts ("Verfuegbar" mit "Nach Update suchen", Spec P4b 16) */
+.kachel.kachel-aktion { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.kachel.kachel-aktion > div { display: grid; gap: 2px; min-width: 0; }
+/* Neue Firmware verfuegbar: gelb, damit sie hervorsticht */
+.kachel.kachel-neu { background: var(--warn-bg); border-color: var(--warn); }
+.kachel.kachel-neu small { color: var(--warn); }
+.uhr { font-family: var(--mono); }
+/* Schritt "Sicherheit" (P4a, Variante A aus dem Artefakt "Gateway-Tresor") */
+/* vier Schritte in 30 rem: kurze Verbinder, wenig Innenabstand, sonst kappt die
+   Beschriftung ("Minise...") */
+.stepper.vier { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 2px; }
+.stepper.vier .linie { width: 8px; }
+.stepper.vier button.s { padding-inline: 2px; gap: 5px; }
+@media (max-width: 420px) { .stepper.vier .s span { display: none; } .stepper.vier button.s { justify-content: center; } }
+.punkt.warn { background: var(--warn); }
+.text { font-size: .88rem; display: grid; gap: 8px; max-height: 15rem; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); }
+.text p, .text ul { margin: 0; }
+.text ul { padding-left: 1.2rem; display: grid; gap: 4px; }
+.text b { font-weight: 600; }
+.haken { display: flex; gap: 10px; align-items: start; font-size: .9rem; }
+.haken input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.rueckfrage { border: 1px solid var(--danger); background: var(--danger-bg); border-radius: var(--r-sm); padding: 12px; display: grid; gap: 10px; font-size: .88rem; }
+.rueckfrage b { color: var(--danger); }
+.rueckfrage p { margin: 0; color: var(--text); }
+.btn.gefahr-voll { background: var(--danger); border-color: var(--danger); color: var(--card); }
+.mit-knopf { display: flex; gap: 8px; }
+.mit-knopf input { min-width: 0; }
+.mit-knopf .icon-btn { width: 40px; height: auto; flex: none; }
+.feld input.mono { font-family: var(--mono); font-size: .88rem; }
+.staerke, .fortschritt { display: grid; gap: 6px; }
+.staerke:empty { display: none; }
+.staerke .spur, .fortschritt .spur { height: 6px; border-radius: 99px; background: var(--bar); overflow: hidden; }
+.fortschritt .spur { height: 8px; }
+.staerke .spur i, .fortschritt .spur i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.staerke small { font-size: .78rem; color: var(--muted); }
+.staerke small.warn { color: var(--warn); }
+.fortschritt div:last-child { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fortschritt .spur i.laufend { width: 35%; animation: laufend 1.4s ease-in-out infinite; }
+@keyframes laufend { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .fortschritt .spur i.laufend { animation: none; width: 100%; opacity: .4; } }
+/* Fernwartungs-Passwort zum Kopieren (Spec P4b 14): Feld ueber die volle Breite */
+.kopie { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); }
+.kopie label { font-size: .85rem; font-weight: 600; color: var(--accent-strong); }
+.kopie input { font: .9rem var(--mono); width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--card); color: var(--text); }
+.kopie .hilfe { color: var(--text); }
+/* Probezeit nach einer Netzaenderung */
+.probe { display: grid; gap: 6px; }
+.probe .spur { height: 8px; border-radius: 99px; background: var(--bar); overflow: hidden; }
+.probe .spur i { display: block; height: 100%; background: var(--info); border-radius: 99px; }
+.probe div:last-child { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+a.btn { text-decoration: none; display: inline-block; }
+details.mehr summary { font-size: .88rem; color: var(--accent); }
+details.mehr .mehr-inhalt { display: grid; gap: 14px; margin-top: 12px; }
+.fuss { text-align: center; color: var(--muted); font-size: .78rem; display: grid; gap: 2px; }
+/* Konfigurationsmenue nach der Ersteinrichtung (Spec P4b, 13; Artefakt
+   "Gateway Konfiguration", gewaehlt 2026-10-11): Menue links wie Variante B
+   des Fernwartungs-Popups, auf dem Handy Raster ueber dem Inhalt (Variante A) */
+.geraet.breit { max-width: 60rem; }
+.btn.klein { padding: 4px 10px; font-size: .8rem; }
+.schalter[disabled] { opacity: .5; }
+.menue-rahmen { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 14px; align-items: start; }
+.menue { display: flex; flex-direction: column; gap: 2px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+  box-shadow: var(--shadow); padding: 6px; position: sticky; top: 16px; }
+.menue button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 1px solid transparent;
+  border-radius: var(--r-sm); background: none; color: var(--text); font: inherit; font-size: .92rem; text-align: left; }
+.menue button:hover { background: var(--off); }
+.menue button[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+.menue button.gefahr { color: var(--danger); }
+.menue svg { width: 18px; height: 18px; flex: none; }
+.menue hr { border: 0; border-top: 1px solid var(--border); margin: 4px 2px; }
+.inhalt { display: grid; gap: 14px; min-width: 0; }
+.inhalt .status-gitter { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.titel-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.titel-zeile h2 { margin-right: auto; }
+.titel-zeile .zeit { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.ms-z.an { background: var(--accent-soft); }
+.knoepfe .links-weg { margin-right: auto; }
+.riegel { display: grid; gap: 4px; }
+.riegel .hilfe { margin: 0; }
+.ausgabe-inhalt { max-height: 26rem; overflow: auto; }
+.log { margin: 0; font: .75rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tabelle { overflow-x: auto; }
+.tabelle table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.tabelle th { text-align: left; font-weight: 500; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.tabelle th, .tabelle td { padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tabelle td + td { font-family: var(--mono); font-size: .8rem; }
+.tabelle tr.fehler td { color: var(--danger); }
+/* am Dateiende, sonst gewinnen die Basisregeln oben */
+@media (max-width: 640px) {
+  .menue-rahmen { grid-template-columns: minmax(0, 1fr); }
+  .menue { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: static; background: none; border: 0; box-shadow: none; padding: 0; }
+  .menue button { justify-content: center; border-color: var(--border); background: var(--card); min-height: 42px; }
+  .menue button[aria-current="page"] { border-color: var(--accent); background: var(--card); color: var(--accent); }
+  .menue hr { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="geraet" id="app"><p class="hilfe">Lade … / Loading …</p></main>
+<script src="/nacl-fast.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
