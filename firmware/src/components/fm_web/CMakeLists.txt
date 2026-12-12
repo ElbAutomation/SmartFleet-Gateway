@@ -1,10 +1,7 @@
-# Wortliste und zxcvbn kommen aus der Partner-UI (server/ui/assets). Ohne den
-# Server-Ordner, etwa im oeffentlichen Repo SmartFleet-Gateway, liegen dieselben
-# Dateien als Kopie in extern/.
-set(FM_ASSETS "${CMAKE_CURRENT_LIST_DIR}/../../../../server/ui/assets")
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/extern/vault-zxcvbn.js")
-    set(FM_ASSETS "${CMAKE_CURRENT_LIST_DIR}/extern")
-endif()
+# Wortliste und zxcvbn sind dieselben Dateien wie in der Partner-UI des
+# Servers (ui/assets im Repo SmartFleet-Server); hier liegen sie als Kopie in
+# extern/. Aendert sich eine davon im Server, wird die Kopie mitgezogen.
+set(FM_ASSETS "${CMAKE_CURRENT_LIST_DIR}/extern")
 
 idf_component_register(SRCS "fm_web.c" "fm_box.c" "fm_auth.c"
                        INCLUDE_DIRS "."
