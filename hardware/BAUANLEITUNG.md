@@ -29,6 +29,23 @@ HASL bleifrei).
 Du brauchst: Lötkolben, Lötzinn, Seitenschneider, Multimeter, Labornetzteil oder
 24-V-Netzteil, Bohrer 6,5 mm, kleine Feile oder Cuttermesser.
 
+Kosten: rund 36 € Material je Gerät, ohne Schrauben und Versand
+(Stand Dezember 2026, Reichelt-Preise inkl. MwSt.).
+
+| Teil | Preis |
+|---|---|
+| WIZ850io (M2) | 9,70 € |
+| XIAO ESP32S3 Plus (M1) | 9,50 € |
+| Gehäuse Camdenboss CNMB/2/KIT | 8,15 € |
+| DC/DC-Wandler TSR 1-2450E (U1) | 3,99 € |
+| Leiterplatte | 1,30 € |
+| Kleinteile F1, D1–D3, C1, C2 | 0,85 € |
+| Stiftleiste 1 × 40 (entfällt bei vorbestücktem XIAO) | 0,75 € |
+| WAGO: 2 Lötstifte 243-131, Klemmen 243-723 und 243-721 | 0,74 € |
+| Keramikkondensatoren C3, C4 | 0,70 € |
+| LDO MCP1702-3302 (U2) | 0,69 € |
+| **Summe** | **36,37 €** |
+
 ## 2. Löten — niedrige Teile zuerst
 
 | Schritt | Teil | Worauf achten |
