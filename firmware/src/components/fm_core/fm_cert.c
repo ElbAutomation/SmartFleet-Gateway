@@ -146,14 +146,15 @@ static int pub32(const char *b64u, uint8_t out[32])
 }
 
 int fm_cert_verify_chain(const char *chain, const char *expect_typ, const char *expect_sub,
-                         long long now, const fm_root_t *roots, size_t nroots,
+                         long long now, const char *ca_fp,
                          fm_cert_t *leaf, char *err, size_t errcap)
 {
     fm_cert_t l, ca;
-    uint8_t root_pub[32], ca_pub[32];
+    uint8_t ca_pub[32];
+    char fp[64];
     size_t pos;
     if (!expect_typ) return fehler(err, errcap, "expect_typ ist Pflicht");
-    if (!roots || !nroots) return fehler(err, errcap, "keine Vertrauenswurzel bekannt");
+    if (!ca_fp || !*ca_fp) return fehler(err, errcap, "ca_fp ist Pflicht");
     if (!chain || !*chain) return fehler(err, errcap, "leere Kette");
     size_t len = strlen(chain);
     if (einmal_geteilt(chain, len, '~', &pos) != 0) return fehler(err, errcap, "Kette muss genau zwei Glieder haben");
@@ -164,11 +165,9 @@ int fm_cert_verify_chain(const char *chain, const char *expect_typ, const char *
     if (strcmp(ca.typ, "ca")) return fehler(err, errcap, "zweites Glied hat typ '%s', erwartet 'ca'", ca.typ);
     if (strcmp(l.typ, expect_typ)) return fehler(err, errcap, "Blatt hat typ '%s', erwartet '%s'", l.typ, expect_typ);
     if (strcmp(l.iss, ca.sub)) return fehler(err, errcap, "Blatt nennt als Aussteller '%s', die CA heisst '%s'", l.iss, ca.sub);
-    const fm_root_t *r = NULL;
-    for (size_t i = 0; i < nroots; i++) if (!strcmp(roots[i].id, ca.iss)) { r = &roots[i]; break; }
-    if (!r || pub32(r->pub_b64u, root_pub) != 0) return fehler(err, errcap, "unbekannte Wurzel '%s'", ca.iss);
-    if (!fm_cert_verify_one(c_ca, l_ca, root_pub)) return fehler(err, errcap, "Signatur der CA ist ungueltig");
     if (pub32(ca.pub, ca_pub) != 0) return fehler(err, errcap, "Schluessel der CA nicht lesbar");
+    if (fm_cert_ca_fingerprint(chain, fp, sizeof fp) != 0 || strcmp(fp, ca_fp))
+        return fehler(err, errcap, "Fingerabdruck der CA passt nicht");
     if (!fm_cert_verify_one(c_leaf, l_leaf, ca_pub)) return fehler(err, errcap, "Signatur des Blatts ist ungueltig");
     const fm_cert_t *paar[2] = { &ca, &l };
     const char *name[2] = { "CA", "Blatt" };

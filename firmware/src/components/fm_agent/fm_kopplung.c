@@ -6,7 +6,6 @@
 #include "fm_http.h"
 #include "fm_nvs.h"
 #include "fm_tresor_geraet.h"
-#include "roots.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "sodium.h"
@@ -79,20 +78,21 @@ int fm_enroll(const char *code, const char *name, cJSON *ergebnis, char *fehler,
     cJSON *hello = cJSON_Parse(a.body);
     fm_http_frei(&a);
     const cJSON *hc = cJSON_GetObjectItemCaseSensitive(hello, "chain");
-    fm_cert_t srv_leaf;
-    if (!cJSON_IsString(hc) || fm_cert_verify_chain(hc->valuestring, "srv", NULL, now, FM_ROOTS, FM_ROOTS_N,
-                                                    &srv_leaf, err, sizeof err) != 0) {
-        ESP_LOGW(TAG, "Serverkette ungueltig: %s", err);
-        cJSON_Delete(hello);
-        sodium_memzero(seed, sizeof seed); sodium_memzero(sk, sizeof sk);
-        return fehler_setzen(fehler, cap, "kette");
-    }
+    /* Vertrauensanker ist allein der Fingerabdruck der CA im Code: erst er,
+     * damit "fingerprint" als eigener Grund gemeldet wird, dann die Kette. */
     char fp[64];
-    if (fm_cert_ca_fingerprint(hc->valuestring, fp, sizeof fp) != 0 || strcmp(fp, c.fp) != 0) {
+    if (!cJSON_IsString(hc) || fm_cert_ca_fingerprint(hc->valuestring, fp, sizeof fp) != 0 || strcmp(fp, c.fp) != 0) {
         ESP_LOGW(TAG, "Fingerprint der Partner-CA passt nicht zum Code - Abbruch, ohne dass der Token gesendet wurde");
         cJSON_Delete(hello);
         sodium_memzero(seed, sizeof seed); sodium_memzero(sk, sizeof sk);
         return fehler_setzen(fehler, cap, "fingerprint");
+    }
+    fm_cert_t srv_leaf;
+    if (fm_cert_verify_chain(hc->valuestring, "srv", NULL, now, c.fp, &srv_leaf, err, sizeof err) != 0) {
+        ESP_LOGW(TAG, "Serverkette ungueltig: %s", err);
+        cJSON_Delete(hello);
+        sodium_memzero(seed, sizeof seed); sodium_memzero(sk, sizeof sk);
+        return fehler_setzen(fehler, cap, "kette");
     }
     cJSON_Delete(hello);
 
@@ -138,17 +138,15 @@ int fm_enroll(const char *code, const char *name, cJSON *ergebnis, char *fehler,
     int ergebnis_rc = 0;
     const char *f = NULL;
     fm_cert_t leaf;
+    char sfp[64];
     if (!cJSON_IsString(st) || strcmp(st->valuestring, "issued")) f = "status";
-    else if (!cJSON_IsString(site) || !cJSON_IsString(chain)
-             || fm_cert_verify_chain(chain->valuestring, "site", site->valuestring, now, FM_ROOTS, FM_ROOTS_N,
-                                     &leaf, err, sizeof err) != 0) f = "zertifikat";
+    else if (!cJSON_IsString(site) || !cJSON_IsString(chain)) f = "zertifikat";
+    /* Auch die Kette des Standorts muss von der Partner-CA aus dem Code
+     * stammen, nicht nur die Serverkette (Review P1a) */
+    else if (fm_cert_ca_fingerprint(chain->valuestring, sfp, sizeof sfp) != 0 || strcmp(sfp, c.fp) != 0) f = "fingerprint";
+    else if (fm_cert_verify_chain(chain->valuestring, "site", site->valuestring, now, c.fp,
+                                  &leaf, err, sizeof err) != 0) f = "zertifikat";
     else if (strcmp(leaf.pub, pub_b64) != 0) f = "fremder_schluessel";
-    else {
-        /* Auch die Kette des Standorts muss von der Partner-CA aus dem Code
-         * stammen, nicht nur die Serverkette (Review P1a) */
-        char sfp[64];
-        if (fm_cert_ca_fingerprint(chain->valuestring, sfp, sizeof sfp) != 0 || strcmp(sfp, c.fp) != 0) f = "fingerprint";
-    }
     if (f) {
         ESP_LOGW(TAG, "Kopplung abgebrochen: %s %s", f, err);
         cJSON_Delete(ans);
