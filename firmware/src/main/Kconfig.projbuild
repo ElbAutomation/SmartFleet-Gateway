@@ -4,30 +4,28 @@ menu "SmartFleet"
         string "Firmware-Version"
         default "1.1.3"
         help
-            X.Y.Z wie in der Versionsliste (downloads/gateway/index.txt). Das
-            Entwicklungsprofil haengt -dev an; eine solche Version gilt als
-            aelter als jede Version der Liste.
+            X.Y.Z wie der Tag des Releases (vX.Y.Z). Muss gleich
+            APP_PROJECT_VER in sdkconfig.defaults sein - das ist die Version im
+            Kopf des Images, die das Update prueft; tests/esp32/build.sh bricht
+            sonst ab. Das Entwicklungsprofil haengt -dev an; eine solche
+            Version gilt als aelter als jedes Release.
 
     config FM_DEV_OTA
-        bool "Entwicklungs-Build: Upload ohne Signatur, Testendpunkte"
+        bool "Entwicklungs-Build: eigene Update-Quelle, Testendpunkte"
         default n
         help
             Nur im Entwicklungsprofil (sdkconfig.dev). Release-Builds holen
-            Updates signiert von der Downloadquelle; tests/esp32/build.sh
+            Updates aus den Releases des Repos auf GitHub; tests/esp32/build.sh
             bricht ab, wenn ein Release-Build diese Option traegt.
 
-    config FM_UPDATE_INDEX_URL
-        string "Adresse der Versionsliste (nur Entwicklung)"
-        default "https://smartfleetmanager.de/downloads/gateway/index.txt"
+    config FM_UPDATE_REPO_URL
+        string "Adresse der Releases (nur Entwicklung)"
+        default "https://github.com/ElbAutomation/SmartFleet-Gateway/releases"
         depends on FM_DEV_OTA
         help
-            Fuer den Durchstich gegen eine lokale Quelle; dort darf die Adresse
-            auch http:// sein. Release-Builds nutzen fest die Downloadquelle.
-
-    config FM_UPDATE_TESTSCHLUESSEL
-        bool "Testschluessel statt Release-Schluessel (nur Entwicklung)"
-        default n
-        depends on FM_DEV_OTA
+            Fuer den Durchstich gegen eine lokale Quelle, die /latest und
+            /download/vX.Y.Z/<datei> wie GitHub beantwortet; dort darf die
+            Adresse auch http:// sein. Release-Builds nutzen fest GitHub.
 
     config FM_DEV_KEIN_SYNC
         bool "Nie synchronisieren (nur Durchstich des Rueckfalls)"

@@ -26,7 +26,7 @@
 #include "fm_rpc_geraet.h"
 #include "fm_netprobe.h"
 #include "fm_update.h"
-#include "fm_sfw.h"
+#include "fm_gwindex.h"
 #include "fm_netz.h"
 #include "fm_nvs.h"
 
@@ -1102,7 +1102,7 @@ static esp_err_t h_update(httpd_req_t *req)
     return ok(req, NULL);
 }
 
-/* Paket .sfw vor Ort (16.3): roher Rumpf, Kopf vor dem Schreiben geprueft.
+/* Firmware-Datei vor Ort (16.3): rohes Image, Kopf vor dem Schreiben geprueft.
  * Nicht in der Fernwartung - dort geht das Paket ueber den Server. */
 static esp_err_t h_firmware(httpd_req_t *req)
 {
@@ -1110,7 +1110,7 @@ static esp_err_t h_firmware(httpd_req_t *req)
     if (fm_auth_fern(req)) return fehler(req, "403 Forbidden", "fern_gesperrt");
     const char *sperre = fm_update_sperre();
     if (sperre) return fehler(req, "409 Conflict", sperre);
-    if (req->content_len == 0 || req->content_len > FM_GW_MAX_GROESSE + FM_SFW_KOPF_MAX)
+    if (req->content_len == 0 || req->content_len > FM_GW_MAX_GROESSE)
         return fehler(req, "413 Payload Too Large", "paket_form");
     fm_update_paket_t *p = fm_update_paket_neu();
     char *buf = malloc(4096);

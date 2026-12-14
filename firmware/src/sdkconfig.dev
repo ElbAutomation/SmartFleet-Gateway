@@ -9,3 +9,4 @@ CONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y
 # Heap-Hook: wer drueckt den internen RAM auf den Tiefpunkt (fm_sync.c,
 # Status speicher.tiefpunkte; Befund 2026-10-16)
 CONFIG_HEAP_USE_HOOKS=y
+CONFIG_APP_PROJECT_VER="0.1.0-dev"

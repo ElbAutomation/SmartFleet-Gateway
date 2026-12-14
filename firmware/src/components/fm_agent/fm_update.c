@@ -1,20 +1,20 @@
 /* Firmware-Update des Gateways (Spec 2026-10-06-geraete-updates, 3.3/3.4).
  *
  * Der Partner-Server erlaubt nur (desired.update) oder stoesst an (Auftrag
- * firmware_update). Liste und Image kommen von der Downloadquelle und werden
- * gegen den eingebauten Projekt-Schluessel geprueft - ein uebernommener
- * Partner-Server kann keine Firmware unterschieben. */
+ * firmware_update). Neueste Version und Image kommen aus den Releases des
+ * Repos auf GitHub (Open Source, Teil 4), ohne Signatur: Echtheit ueber TLS,
+ * Unversehrtheit ueber die Pruefsumme im Image (esp_ota_end), dazu Chip und
+ * Version aus dem Kopf des Images. Vor Ort und ueber den Server (Gateways
+ * ohne Internet) kommt dasselbe rohe Image (.bin aus dem Release). */
 #include "fm_update.h"
 #include "fm_agent.h"
 #include "fm_gwindex.h"
 #include "fm_b64.h"
-#include "fm_sfw.h"
 #include "fm_http.h"
 #include "fm_net.h"
 #include "fm_nvs.h"
 #include "fm_rpc_geraet.h"
 #include "fm_version.h"
-#include "release_key.h"
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
@@ -24,7 +24,6 @@
 #include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
-#include "mbedtls/sha256.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
@@ -34,17 +33,11 @@
 #include <time.h>
 
 #if CONFIG_FM_DEV_OTA
-#define INDEX_URL CONFIG_FM_UPDATE_INDEX_URL
+#define REPO_URL CONFIG_FM_UPDATE_REPO_URL
 #else
-#define INDEX_URL "https://smartfleetmanager.de/downloads/gateway/index.txt"
+#define REPO_URL "https://github.com/ElbAutomation/SmartFleet-Gateway/releases"
 #endif
-
-#if CONFIG_FM_UPDATE_TESTSCHLUESSEL
-#include "release_testkey.h"
-#define PRUEFSCHLUESSEL FM_TEST_PUB
-#else
-#define PRUEFSCHLUESSEL FM_RELEASE_PUB
-#endif
+#define MAX_UMLEITUNGEN 5
 
 #define ERSTE_PRUEFUNG_S   300
 #define PRUEFUNG_ALLE_S    86400
@@ -88,33 +81,31 @@ static int https(const char *url) { return !strncmp(url, "https://", 8); }
 static int belegen(void) { return __atomic_exchange_n(&s_laeuft, 1, __ATOMIC_SEQ_CST) == 0; }
 static void freigeben(void) { __atomic_store_n(&s_laeuft, 0, __ATOMIC_SEQ_CST); }
 
-/* Ein Image in die freie Partition (Liste, Paket vor Ort, Paket vom Server).
- * SHA-256 und Laenge laufen mit; erst wenn beides zum signierten Eintrag
- * passt, wird die Partition aktiviert. roh (nur Entwicklungs-Builds): ohne
- * Eintrag und ohne Pruefung, wie das fruehere Entwicklungs-Update. */
+/* Ein Image in die freie Partition (GitHub, Paket vor Ort, Paket vom Server).
+ * Der Kopf (Chip, Version) wird geprueft, sobald seine ersten Byte da sind;
+ * aktiviert wird erst, wenn esp_ota_end die Pruefsumme des Images bestaetigt.
+ * erwartet: Version des Releases ("" = beliebig, Paket). */
 typedef struct {
     esp_ota_handle_t h;
     const esp_partition_t *ziel;
-    mbedtls_sha256_context sha;
-    size_t gesamt;
-    fm_gw_eintrag_t e;
-    int roh, offen;
+    size_t gesamt, kl;
+    uint8_t kopf[FM_GW_KOPF_LEN];
+    char v[32];             /* Version aus dem Image, sobald der Kopf gelesen ist */
+    char erwartet[16];
+    int offen;
 } schreiber_t;
 
-static int schreiben_start(schreiber_t *w, const fm_gw_eintrag_t *e, const char **grund)
+static int schreiben_start(schreiber_t *w, const char *erwartet, const char **grund)
 {
     memset(w, 0, sizeof *w);
-    w->roh = e == NULL;
-    if (e) w->e = *e;
+    snprintf(w->erwartet, sizeof w->erwartet, "%s", erwartet ? erwartet : "");
     w->ziel = esp_ota_get_next_update_partition(NULL);
     if (!w->ziel) { *grund = "partition"; return -1; }
-    if (esp_ota_begin(w->ziel, e ? e->groesse : OTA_SIZE_UNKNOWN, &w->h) != ESP_OK) { *grund = "flash"; return -1; }
+    if (esp_ota_begin(w->ziel, OTA_SIZE_UNKNOWN, &w->h) != ESP_OK) { *grund = "flash"; return -1; }
     w->offen = 1;
     s_schreibt = 1;
-    mbedtls_sha256_init(&w->sha);
-    mbedtls_sha256_starts(&w->sha, 0);
     s_geladen = 0;
-    s_gesamt = e ? e->groesse : 0;
+    s_gesamt = 0;
     return 0;
 }
 
@@ -122,8 +113,15 @@ static int schreiben(schreiber_t *w, const uint8_t *d, size_t n, const char **gr
 {
     if (!n) return 0;
     w->gesamt += n;
-    if (!w->roh && w->gesamt > w->e.groesse) { *grund = "groesse"; return -1; }
-    mbedtls_sha256_update(&w->sha, d, n);
+    if (w->gesamt > FM_GW_MAX_GROESSE) { *grund = "groesse"; return -1; }
+    if (!w->v[0]) {
+        size_t nimm = n < sizeof w->kopf - w->kl ? n : sizeof w->kopf - w->kl;
+        memcpy(w->kopf + w->kl, d, nimm);
+        w->kl += nimm;
+        int rc = fm_gw_image_kopf(w->kopf, w->kl, CONFIG_IDF_FIRMWARE_CHIP_ID, w->v, sizeof w->v);
+        if (rc < 0) { *grund = rc == -3 ? "paket_chip" : "paket_form"; return -1; }
+        if (rc == 0 && w->erwartet[0] && strcmp(w->v, w->erwartet)) { *grund = "version"; return -1; }
+    }
     if (esp_ota_write(w->h, d, n) != ESP_OK) { *grund = "flash"; return -1; }
     s_geladen = w->gesamt;
     return 0;
@@ -133,18 +131,13 @@ static void schreiben_abbruch(schreiber_t *w)
 {
     if (!w->offen) return;
     esp_ota_abort(w->h);
-    mbedtls_sha256_free(&w->sha);
     w->offen = 0;
     s_schreibt = 0;
 }
 
 static int schreiben_ende(schreiber_t *w, const char **grund)
 {
-    uint8_t ist[32];
-    mbedtls_sha256_finish(&w->sha, ist);
-    if (!w->roh && w->gesamt != w->e.groesse) { *grund = "groesse"; schreiben_abbruch(w); return -1; }
-    if (!w->roh && memcmp(ist, w->e.sha256, 32)) { *grund = "hash"; schreiben_abbruch(w); return -1; }
-    mbedtls_sha256_free(&w->sha);
+    if (!w->v[0]) { *grund = "paket_form"; schreiben_abbruch(w); return -1; }
     w->offen = 0;
     s_schreibt = 0;
     if (esp_ota_end(w->h) != ESP_OK) { *grund = "image"; return -1; }   /* gibt den Handle in jedem Fall frei */
@@ -170,21 +163,35 @@ static void aktiviert(const char *v, int datei)
     s_neustart_bereit = 1;
 }
 
-static int laden(const fm_gw_eintrag_t *k, const char **grund)
+/* Image des Releases v<v> von GitHub. Das Asset leitet auf einen anderen
+ * Host weiter; die Weiterleitungen folgen hier von Hand (open/read). */
+static int laden(const char *v, const char **grund)
 {
     char url[200];
-    const char *strich = strrchr(INDEX_URL, '/');
-    snprintf(url, sizeof url, "%.*s%s", (int)(strich - INDEX_URL + 1), INDEX_URL, k->datei);
+    snprintf(url, sizeof url, "%s/download/v%s/smartfleet-gateway-%s-%s.bin", REPO_URL, v, CONFIG_IDF_TARGET, v);
     schreiber_t w;
-    if (schreiben_start(&w, k, grund) != 0) return -1;
-    esp_http_client_config_t cfg = { .url = url, .timeout_ms = 15000, .buffer_size = 4096 };
+    if (schreiben_start(&w, v, grund) != 0) return -1;
+    esp_http_client_config_t cfg = { .url = url, .timeout_ms = 15000, .buffer_size = 4096, .buffer_size_tx = 2048 };
     if (https(url)) cfg.crt_bundle_attach = esp_crt_bundle_attach;
     esp_http_client_handle_t c = esp_http_client_init(&cfg);
     if (!c) { *grund = "speicher"; schreiben_abbruch(&w); return -1; }
-    int rc = -1;
+    int rc = -1, st = 0;
     *grund = "download";
-    if (esp_http_client_open(c, 0) != ESP_OK || esp_http_client_fetch_headers(c) < 0
-        || esp_http_client_get_status_code(c) != 200) goto ende;
+    for (int i = 0; i <= MAX_UMLEITUNGEN; i++) {
+        if (esp_http_client_open(c, 0) != ESP_OK) goto ende;
+        int64_t laenge = esp_http_client_fetch_headers(c);
+        if (laenge < 0) goto ende;
+        st = esp_http_client_get_status_code(c);
+        if (st == 200) {
+            if (laenge > FM_GW_MAX_GROESSE) { *grund = "groesse"; goto ende; }
+            s_gesamt = (size_t)laenge;
+            break;
+        }
+        if (st < 300 || st > 399 || i == MAX_UMLEITUNGEN) goto ende;
+        esp_http_client_flush_response(c, NULL);
+        if (esp_http_client_set_redirection(c) != ESP_OK) goto ende;
+        esp_task_wdt_reset();
+    }
     static uint8_t buf[4096];
     for (;;) {
         int n = esp_http_client_read(c, (char *)buf, sizeof buf);
@@ -193,6 +200,7 @@ static int laden(const fm_gw_eintrag_t *k, const char **grund)
         if (schreiben(&w, buf, (size_t)n, grund) != 0) goto ende;
         esp_task_wdt_reset();
     }
+    if (!esp_http_client_is_complete_data_received(c)) { *grund = "download"; goto ende; }
     rc = schreiben_ende(&w, grund);
 ende:
     schreiben_abbruch(&w);
@@ -200,39 +208,35 @@ ende:
     return rc;
 }
 
-/* Liste holen, Kandidat waehlen, bei Bedarf installieren. auftrag: per
- * Auftrag sofort; sonst nur mit update.auto im Fenster (darf). melden: ein
- * Fehler beim Abruf der Liste geht an den Server. 1, wenn die Liste da war. */
+/* Neueste Version (Weiterleitung von releases/latest), Version waehlen, bei
+ * Bedarf installieren. auftrag: per Auftrag sofort; sonst nur mit
+ * update.auto im Fenster (darf). melden: ein Fehler beim Abruf geht an den
+ * Server. 1, wenn die neueste Version bekannt war. */
 static int pruefen(int auftrag, int darf_auto, int melden)
 {
     fm_http_antwort_t a;
-    static fm_gw_eintrag_t e[16];
-    size_t n = 0;
+    char neueste[16] = "";
     esp_task_wdt_reset();
-    int rc = fm_http_get(INDEX_URL, NULL, NULL, https(INDEX_URL), 32768, &a);
+    int rc = fm_http_get(REPO_URL "/latest", NULL, NULL, https(REPO_URL), 4096, &a);
     esp_task_wdt_reset();
-    int pr = (rc != 0 || a.status != 200) ? -3
-           : a.abgeschnitten ? -4
-           : fm_gwindex_parse(a.body, a.len, PRUEFSCHLUESSEL, CONFIG_IDF_TARGET, e, 16, &n);
+    int pr = (rc != 0 || a.status == 0) ? -3
+           : (a.status < 300 || a.status > 399 || fm_gw_tag_version(a.location, neueste, sizeof neueste)) ? -2 : 0;
     fm_http_frei(&a);
     s_geprueft = (long long)time(NULL);
-    snprintf(s_pruef_fehler, sizeof s_pruef_fehler, "%s", pr == 0 ? "" : pr == -1 ? "liste_signatur" : pr == -2 ? "liste_form"
-             : pr == -4 ? "liste_gross" : "liste_netz");
+    snprintf(s_pruef_fehler, sizeof s_pruef_fehler, "%s", pr == 0 ? "" : pr == -2 ? "liste_form" : "liste_netz");
     if (pr != 0) {
-        const char *g = pr == -1 ? "fw_liste_signatur" : pr == -2 ? "fw_liste_form"
-                      : pr == -4 ? "fw_liste_gross" : "fw_liste_netz";
+        const char *g = pr == -2 ? "fw_liste_form" : "fw_liste_netz";
         ESP_LOGW(TAG, "%s", fm_m_vorlage(g));
-        if (auftrag) ergebnis(NULL, pr == -1 ? "liste_signatur" : pr == -2 ? "liste_form" : pr == -4 ? "liste_gross" : "liste_netz");
+        if (auftrag) ergebnis(NULL, pr == -2 ? "liste_form" : "liste_netz");
         if (auftrag || melden) fm_agent_meldung("warn", "agent_update", 0, fm_m(g, 0));
         return 0;
     }
-    char gesperrt[16] = "";
+    char gesperrt[16] = "", k[16], vf[16];
     fm_nvs_get_str("upd_fehl", gesperrt, sizeof gesperrt);
-    const fm_gw_eintrag_t *k = fm_gwindex_wahl(e, n, CONFIG_IDF_TARGET, CONFIG_FM_FW_VERSION,
-                                               auftrag, s_ziel, gesperrt[0] ? gesperrt : NULL);
-    const fm_gw_eintrag_t *neueste = fm_gwindex_kandidat(e, n, CONFIG_IDF_TARGET, CONFIG_FM_FW_VERSION, NULL, NULL);
-    snprintf(s_verfuegbar, sizeof s_verfuegbar, "%s", neueste ? neueste->v : "");
-    if (!k) {
+    int holen = fm_gw_wahl(CONFIG_FM_FW_VERSION, neueste, auftrag, s_ziel, gesperrt[0] ? gesperrt : NULL, k, sizeof k);
+    snprintf(s_verfuegbar, sizeof s_verfuegbar, "%s",
+             fm_gw_wahl(CONFIG_FM_FW_VERSION, neueste, 1, NULL, NULL, vf, sizeof vf) ? vf : "");
+    if (!holen) {
         if (auftrag) {
             ergebnis(NULL, "aktuell");
             fm_agent_meldung("info", "agent_update", 0, fm_m("fw_update_aktuell", 1, fm_mt(CONFIG_FM_FW_VERSION)));
@@ -240,25 +244,24 @@ static int pruefen(int auftrag, int darf_auto, int melden)
         return 1;
     }
     if (!auftrag && !darf_auto) return 1;
-    ESP_LOGI(TAG, "Installiere Firmware %s", k->v);
+    ESP_LOGI(TAG, "Installiere Firmware %s", k);
     const char *grund = "";
     if (laden(k, &grund) != 0) {
-        ESP_LOGW(TAG, "Firmware-Update auf %s gescheitert: %s", k->v, grund);
-        ergebnis(k->v, grund);
-        fm_agent_meldung("warn", "agent_update", 0, fm_m("fw_update_gescheitert", 2, fm_mt(k->v), grund_m(grund)));
+        ESP_LOGW(TAG, "Firmware-Update auf %s gescheitert: %s", k, grund);
+        ergebnis(k, grund);
+        fm_agent_meldung("warn", "agent_update", 0, fm_m("fw_update_gescheitert", 2, fm_mt(k), grund_m(grund)));
         return 1;
     }
-    aktiviert(k->v, 0);
+    aktiviert(k, 0);
     return 1;
 }
 
-/* ---------------- Paket .sfw (Spec 2026-10-11-esp32-p4b-fernwartung, 16) */
+/* ---------------- Firmware-Datei vor Ort oder vom Server (Spec 2026-10-11-esp32-p4b-fernwartung, 16):
+ * das rohe Image aus dem Release (Open Source, Teil 4) */
 
 struct fm_update_paket {
     schreiber_t w;
-    uint8_t kopf[FM_SFW_KOPF_MAX];
-    size_t kl;
-    int image;      /* Kopf geprueft, Image wird geschrieben */
+    int image;      /* Partition geoeffnet, Image wird geschrieben */
     int gemeldet;
 };
 
@@ -274,7 +277,7 @@ static int abgelehnt(fm_update_paket_t *p, const char *grund)
     if (p->gemeldet) return -1;
     p->gemeldet = 1;
     ESP_LOGW(TAG, "Firmwarepaket abgelehnt: %s", grund);
-    ergebnis(p->image && !p->w.roh ? p->w.e.v : NULL, grund);
+    ergebnis(p->w.v[0] ? p->w.v : NULL, grund);
     fm_agent_meldung("warn", "agent_update", 0, fm_m("fw_paket_abgelehnt", 1, grund_m(grund)));
     return -1;
 }
@@ -291,35 +294,19 @@ fm_update_paket_t *fm_update_paket_neu(void)
 
 int fm_update_paket_daten(fm_update_paket_t *p, const uint8_t *d, size_t n, const char **grund)
 {
-    if (p->image) return schreiben(&p->w, d, n, grund) ? abgelehnt(p, *grund) : 0;
-    size_t nimm = n < sizeof p->kopf - p->kl ? n : sizeof p->kopf - p->kl;
-    memcpy(p->kopf + p->kl, d, nimm);
-    p->kl += nimm;
-    size_t k = 0;
-#if CONFIG_FM_DEV_OTA
-    if (p->kopf[0] == 0xE9) {   /* rohes Image, nur Entwicklungs-Builds */
+    if (!p->image) {
         if (schreiben_start(&p->w, NULL, grund)) return abgelehnt(p, *grund);
         p->image = 1;
     }
-#endif
-    if (!p->image) {
-        fm_gw_eintrag_t e;
-        int rc = fm_sfw_kopf(p->kopf, p->kl, PRUEFSCHLUESSEL, CONFIG_IDF_TARGET, &e, &k);
-        if (rc == 1) return 0;
-        if (rc) { *grund = rc == -1 ? "paket_signatur" : rc == -3 ? "paket_chip" : "paket_form"; return abgelehnt(p, *grund); }
-        if (schreiben_start(&p->w, &e, grund)) return abgelehnt(p, *grund);
-        p->image = 1;
-        ESP_LOGI(TAG, "Firmwarepaket %s: Kopf gueltig, schreibe %u Byte", e.v, (unsigned)e.groesse);
-    }
-    if (schreiben(&p->w, p->kopf + k, p->kl - k, grund) || schreiben(&p->w, d + nimm, n - nimm, grund)) return abgelehnt(p, *grund);
-    return 0;
+    return schreiben(&p->w, d, n, grund) ? abgelehnt(p, *grund) : 0;
 }
 
 int fm_update_paket_ende(fm_update_paket_t *p, const char **grund)
 {
     if (!p->image) { *grund = "paket_form"; return abgelehnt(p, *grund); }
     if (schreiben_ende(&p->w, grund)) return abgelehnt(p, *grund);
-    aktiviert(p->w.roh ? "dev" : p->w.e.v, 1);
+    ESP_LOGI(TAG, "Firmware-Datei %s eingespielt", p->w.v);
+    aktiviert(p->w.v, 1);
     return 0;
 }
 
@@ -372,7 +359,7 @@ static void paket_holen(void)
                     *v = cJSON_GetObjectItemCaseSensitive(a, "ab");
         size_t n = 0;
         if (rc != 0 || st != 200 || !cJSON_IsString(b) || !cJSON_IsNumber(g) || !cJSON_IsNumber(v) || (size_t)v->valuedouble != ab
-            || g->valuedouble <= 0 || g->valuedouble > FM_GW_MAX_GROESSE + FM_SFW_KOPF_MAX
+            || g->valuedouble <= 0 || g->valuedouble > FM_GW_MAX_GROESSE
             || fm_b64u_decode(b->valuestring, buf, PAKET_STUECK, &n) || (!n && ab < (size_t)g->valuedouble)) {
             grund = "download";
             ok = 0;

@@ -23,10 +23,10 @@ int  fm_update_suchen(void);
 /* Paket vom Server abholen (Fernwartung, 16.3): id = 32 Hexzeichen. 1 = angenommen. */
 int  fm_update_paket_holen(const char *id);
 
-/* Paket .sfw vor Ort (POST /api/firmware, 16.3): Daten stueckweise. Der Kopf
- * wird geprueft, bevor geschrieben wird; Entwicklungs-Builds nehmen auch ein
- * rohes Image (0xE9). *grund = Fehlercode (paket_signatur, paket_form,
- * paket_chip, groesse, hash, flash, image, ...). */
+/* Firmware-Datei (rohes Image .bin) vor Ort (POST /api/firmware, 16.3) oder
+ * vom Server: Daten stueckweise. Chip und Version aus dem Kopf werden mit den
+ * ersten Byte geprueft, die Pruefsumme am Ende. *grund = Fehlercode
+ * (paket_form, paket_chip, groesse, flash, image, ...). */
 typedef struct fm_update_paket fm_update_paket_t;
 fm_update_paket_t *fm_update_paket_neu(void);                 /* NULL, wenn gesperrt oder kein Speicher */
 int  fm_update_paket_daten(fm_update_paket_t *p, const uint8_t *d, size_t n, const char **grund);   /* 0 weiter */
