@@ -1,6 +1,6 @@
 /* Firmware-Update des Gateways (Spec 2026-10-06-geraete-updates, 3.3/3.4):
- * signierte Versionsliste von der Downloadquelle, Image in die freie
- * OTA-Partition mit SHA-256-Pruefung, Rueckfall ueber den Bootloader, wenn die
+ * neueste Version und Image aus den Releases auf GitHub, Image in die freie
+ * OTA-Partition mit Pruefung von Chip, Version und Pruefsumme, Rueckfall ueber den Bootloader, wenn die
  * neue Firmware nicht bis zum ersten erfolgreichen Sync kommt. */
 #ifndef FM_UPDATE_H
 #define FM_UPDATE_H

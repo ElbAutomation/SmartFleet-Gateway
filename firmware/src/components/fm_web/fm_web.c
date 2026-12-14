@@ -1133,7 +1133,7 @@ static esp_err_t h_firmware(httpd_req_t *req)
     if (gut && fm_update_paket_ende(p, &grund) != 0) gut = 0;
     fm_update_paket_frei(p);
     if (!gut) return fehler(req, "400 Bad Request", grund);
-    ESP_LOGW(TAG, "Firmwarepaket eingespielt - Neustart nach dem naechsten Sync");
+    ESP_LOGW(TAG, "Firmware-Datei eingespielt - Neustart nach dem naechsten Sync");
     return ok(req, NULL);
 }
 

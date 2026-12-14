@@ -276,7 +276,7 @@ static int abgelehnt(fm_update_paket_t *p, const char *grund)
 {
     if (p->gemeldet) return -1;
     p->gemeldet = 1;
-    ESP_LOGW(TAG, "Firmwarepaket abgelehnt: %s", grund);
+    ESP_LOGW(TAG, "Firmware-Datei abgelehnt: %s", grund);
     ergebnis(p->w.v[0] ? p->w.v : NULL, grund);
     fm_agent_meldung("warn", "agent_update", 0, fm_m("fw_paket_abgelehnt", 1, grund_m(grund)));
     return -1;

@@ -39,9 +39,9 @@ const TEXT = {
     entfernen: 'Entfernen', abbrechen: 'Abbrechen', ms_bearbeiten_btn: 'Bearbeiten',
     ms_ok: 'Verbunden. Firmware {0}. Der Benutzer hat Admin-Rechte.', ms_kein_admin: 'Verbunden. Firmware {0}. Der Benutzer hat keine Admin-Rechte.', ms_umleitung: 'Der Miniserver leitet auf HTTPS um. Er antwortet über HTTP nur mit einer Weiterleitung. Stellen Sie die Verbindung auf HTTPS um.',
     ms_401: 'Benutzer oder Passwort falsch.', ms_weg: 'Miniserver nicht erreichbar.', ms_http: 'Antwort HTTP {0}.', ms_gespeichert: 'Als Miniserver {0} gespeichert.',
-    status_titel: 'Status', server: 'Server', standort: 'Standort', firmware: 'Firmware', verfuegbar: 'Neue Version', letztes_update: 'Letztes Update', upd_aktuell: 'aktuell', upd_neustart: 'installiert, startet neu', upd_installiert: 'installiert', upd_zurueckgerollt: 'zurückgerollt', upd_liste_signatur: 'Signatur der Versionsliste ungültig', upd_liste_form: 'Versionsliste ungültig', upd_liste_netz: 'Versionsliste nicht erreichbar', upd_liste_gross: 'Versionsliste zu groß', upd_partition: 'keine freie Partition', upd_speicher: 'kein Speicher', upd_download: 'Download abgebrochen', upd_groesse: 'Größe stimmt nicht', upd_flash: 'Schreibfehler', upd_hash: 'Prüfsumme stimmt nicht', upd_image: 'Image ungültig', upd_bootpartition: 'Umschalten gescheitert', upd_paket_signatur: 'Signatur ungültig', upd_paket_form: 'kein gültiges Paket', upd_paket_chip: 'Paket für einen anderen Chip', upd_upload: 'Übertragung abgebrochen', upd_update_laeuft: 'es läuft bereits ein Update', nicht_gekoppelt: 'nicht gekoppelt', verbunden: 'verbunden', getrennt: 'getrennt',
+    status_titel: 'Status', server: 'Server', standort: 'Standort', firmware: 'Firmware', verfuegbar: 'Neue Version', letztes_update: 'Letztes Update', upd_aktuell: 'aktuell', upd_neustart: 'installiert, startet neu', upd_installiert: 'installiert', upd_zurueckgerollt: 'zurückgerollt', upd_liste_form: 'Neueste Version auf GitHub nicht lesbar', upd_liste_netz: 'GitHub nicht erreichbar', upd_version: 'Version der Datei passt nicht zum Release', upd_partition: 'keine freie Partition', upd_speicher: 'kein Speicher', upd_download: 'Download abgebrochen', upd_groesse: 'Größe stimmt nicht', upd_flash: 'Schreibfehler', upd_image: 'Image ungültig', upd_bootpartition: 'Umschalten gescheitert', upd_paket_form: 'Datei ungültig', upd_paket_chip: 'Datei für einen anderen Chip', upd_upload: 'Übertragung abgebrochen', upd_update_laeuft: 'es läuft bereits ein Update', nicht_gekoppelt: 'nicht gekoppelt', verbunden: 'verbunden', getrennt: 'getrennt',
     einstellungen: 'Einstellungen',
-    fwu_titel: 'Firmware', fwu_unter: 'Neue Versionen kommen signiert vom SmartFleet-Server. Das Gateway prüft Signatur und Prüfsumme und startet danach neu.',
+    fwu_titel: 'Firmware', fwu_unter: 'Neue Versionen kommen aus den Releases auf GitHub. Das Gateway prüft Chip, Version und Prüfsumme und startet danach neu.',
     installiert: 'Installiert', keine_neuere: 'keine neuere', fwu_knopf: 'Update installieren', fwu_suchen: 'Nach Update suchen', fwu_prueft: 'wird geprüft …', fwu_such_fehler: 'Nachsehen gescheitert: {0}.', fwu_taeglich: 'Das Gateway sieht einmal am Tag nach.',
     fwu_frage: 'Firmware {0} jetzt installieren?',
     fwu_frage_text: 'Das Gateway lädt die Firmware vom Server, prüft sie und startet neu. Meldet sich die neue Firmware nicht beim Server, kehrt es von selbst zur bisherigen zurück.',
@@ -51,13 +51,13 @@ const TEXT = {
     fwu_fern_ende: 'Die Fernwartung ist damit beendet. Nach dem Neustart lässt sie sich in der Partner-UI neu öffnen.',
     fwu_ausstehend: 'Firmware {0} meldet sich gerade zum ersten Mal beim Server. Erst danach ist ein weiteres Update möglich.',
     fwu_ist_aktuell: 'Firmware {0} ist aktuell.', fwu_gescheitert: 'Update gescheitert: {0}. Die laufende Firmware bleibt.', fwu_laeuft_jetzt: 'Firmware {0} läuft.',
-    sfw_titel: 'Firmware-Datei einspielen', sfw_unter: 'Signiertes Firmwarepaket (.sfw) aus dem Download-Bereich, etwa für eine bestimmte oder ältere Version. Andere Dateien lehnt das Gateway ab.',
-    sfw_feld: 'Firmwarepaket', sfw_knopf: 'Datei einspielen', sfw_datei: 'Datei', sfw_chip: 'Chip', sfw_groesse: 'Größe', sfw_erstellt: 'Erstellt', sfw_roh: 'Entwicklungs-Image ohne Signatur',
-    sfw_frage: 'Firmware {0} einspielen?', sfw_frage_roh: 'Entwicklungs-Image einspielen?',
-    sfw_frage_text: 'Das Gateway prüft Signatur und Prüfsumme des Pakets, spielt es ein und startet neu. Meldet sich die neue Firmware nicht beim Server, kehrt es von selbst zur bisherigen zurück.',
+    sfw_titel: 'Firmware-Datei einspielen', sfw_unter: 'Firmware-Datei (.bin) aus einem Release auf GitHub, etwa für eine bestimmte oder ältere Version. Andere Dateien lehnt das Gateway ab.',
+    sfw_feld: 'Firmware-Datei', sfw_knopf: 'Datei einspielen', sfw_datei: 'Datei', sfw_chip: 'Chip', sfw_groesse: 'Größe', 
+    sfw_frage: 'Firmware {0} einspielen?', 
+    sfw_frage_text: 'Das Gateway prüft Chip, Version und Prüfsumme der Datei, spielt sie ein und startet neu. Meldet sich die neue Firmware nicht beim Server, kehrt es von selbst zur bisherigen zurück.',
     sfw_frage_server: 'Die Datei geht zuerst an den Server, das Gateway holt sie dort ab. ', sfw_einspielen: 'Einspielen und neu starten',
-    sfw_aelter: 'Diese Version ist älter als die installierte ({0}).', sfw_falsch: 'Die Datei ist kein SmartFleet-Firmwarepaket.', sfw_chip_falsch: 'Das Paket ist für einen anderen Chip ({0}).',
-    sfw_uebertragen: 'Firmware {0} wird übertragen …', sfw_an_gw: '{0} von {1} KB an das Gateway', sfw_offen: 'Das Gateway prüft die Signatur vor dem Schreiben und die Prüfsumme danach. Bitte die Seite offen lassen.',
+    sfw_aelter: 'Diese Version ist älter als die installierte ({0}).', sfw_falsch: 'Die Datei ist keine SmartFleet-Firmware.', sfw_chip_falsch: 'Die Datei ist für einen anderen Chip ({0}).',
+    sfw_uebertragen: 'Firmware {0} wird übertragen …', sfw_an_gw: '{0} von {1} KB an das Gateway', sfw_offen: 'Das Gateway prüft Chip und Version vor dem Schreiben und die Prüfsumme danach. Bitte die Seite offen lassen.',
     sfw_zum_server: '{0} von {1} KB zum Server', sfw_beim_server: 'beim Server', sfw_holt: 'Gateway holt die Datei ab', sfw_holt_kb: 'Gateway holt die Datei ab: {0} von {1} KB',
     sfw_tab_offen: 'Bitte den Tab offen lassen, bis die Datei beim Server ist.', sfw_eingespielt: 'Firmware {0} ist eingespielt. Das Gateway startet neu …',
     fuss_ap: 'Einrichtungs-WLAN {0} · Passwort laut Handbuch', fuss_reset: 'Werksreset: Taster 20 Sekunden halten',
@@ -175,9 +175,9 @@ const TEXT = {
     entfernen: 'Remove', abbrechen: 'Cancel', ms_bearbeiten_btn: 'Edit',
     ms_ok: 'Connected. Firmware {0}. The user has admin rights.', ms_kein_admin: 'Connected. Firmware {0}. The user has no admin rights.', ms_umleitung: 'The Miniserver redirects to HTTPS. Over HTTP it only answers with a redirect. Switch the connection to HTTPS.',
     ms_401: 'User or password is wrong.', ms_weg: 'Miniserver not reachable.', ms_http: 'Answer HTTP {0}.', ms_gespeichert: 'Saved as Miniserver {0}.',
-    status_titel: 'Status', server: 'Server', standort: 'Site', firmware: 'Firmware', verfuegbar: 'New version', letztes_update: 'Last update', upd_aktuell: 'up to date', upd_neustart: 'installed, restarting', upd_installiert: 'installed', upd_zurueckgerollt: 'rolled back', upd_liste_signatur: 'Version list signature invalid', upd_liste_form: 'Version list invalid', upd_liste_netz: 'Version list not reachable', upd_liste_gross: 'Version list too large', upd_partition: 'no free partition', upd_speicher: 'out of memory', upd_download: 'download aborted', upd_groesse: 'size mismatch', upd_flash: 'write error', upd_hash: 'checksum mismatch', upd_image: 'image invalid', upd_bootpartition: 'switching failed', upd_paket_signatur: 'signature invalid', upd_paket_form: 'not a valid package', upd_paket_chip: 'package for another chip', upd_upload: 'transfer interrupted', upd_update_laeuft: 'an update is already running', nicht_gekoppelt: 'not paired', verbunden: 'connected', getrennt: 'disconnected',
+    status_titel: 'Status', server: 'Server', standort: 'Site', firmware: 'Firmware', verfuegbar: 'New version', letztes_update: 'Last update', upd_aktuell: 'up to date', upd_neustart: 'installed, restarting', upd_installiert: 'installed', upd_zurueckgerollt: 'rolled back', upd_liste_form: 'Latest version on GitHub not readable', upd_liste_netz: 'GitHub not reachable', upd_version: 'File version does not match the release', upd_partition: 'no free partition', upd_speicher: 'out of memory', upd_download: 'download aborted', upd_groesse: 'size mismatch', upd_flash: 'write error', upd_image: 'image invalid', upd_bootpartition: 'switching failed', upd_paket_form: 'invalid file', upd_paket_chip: 'file for a different chip', upd_upload: 'transfer interrupted', upd_update_laeuft: 'an update is already running', nicht_gekoppelt: 'not paired', verbunden: 'connected', getrennt: 'disconnected',
     einstellungen: 'Settings',
-    fwu_titel: 'Firmware', fwu_unter: 'New versions come signed from the SmartFleet server. The gateway checks signature and checksum and restarts afterwards.',
+    fwu_titel: 'Firmware', fwu_unter: 'New versions come from the releases on GitHub. The gateway checks chip, version and checksum and restarts afterwards.',
     installiert: 'Installed', keine_neuere: 'no newer', fwu_knopf: 'Install update', fwu_suchen: 'Check for update', fwu_prueft: 'checking …', fwu_such_fehler: 'Check failed: {0}.', fwu_taeglich: 'The gateway checks once a day.',
     fwu_frage: 'Install firmware {0} now?',
     fwu_frage_text: 'The gateway downloads the firmware from the server, checks it and restarts. If the new firmware does not report to the server, it returns to the previous one by itself.',
@@ -187,13 +187,13 @@ const TEXT = {
     fwu_fern_ende: 'Remote maintenance has ended. After the restart it can be reopened in the partner UI.',
     fwu_ausstehend: 'Firmware {0} is reporting to the server for the first time. Another update is possible after that.',
     fwu_ist_aktuell: 'Firmware {0} is up to date.', fwu_gescheitert: 'Update failed: {0}. The running firmware stays.', fwu_laeuft_jetzt: 'Firmware {0} is running.',
-    sfw_titel: 'Install firmware file', sfw_unter: 'Signed firmware package (.sfw) from the download area, for example for a specific or older version. The gateway rejects other files.',
-    sfw_feld: 'Firmware package', sfw_knopf: 'Install file', sfw_datei: 'File', sfw_chip: 'Chip', sfw_groesse: 'Size', sfw_erstellt: 'Created', sfw_roh: 'Development image without signature',
-    sfw_frage: 'Install firmware {0}?', sfw_frage_roh: 'Install development image?',
-    sfw_frage_text: 'The gateway checks signature and checksum of the package, installs it and restarts. If the new firmware does not report to the server, it returns to the previous one by itself.',
+    sfw_titel: 'Install firmware file', sfw_unter: 'Firmware file (.bin) from a release on GitHub, for example for a specific or older version. The gateway rejects other files.',
+    sfw_feld: 'Firmware file', sfw_knopf: 'Install file', sfw_datei: 'File', sfw_chip: 'Chip', sfw_groesse: 'Size', 
+    sfw_frage: 'Install firmware {0}?', 
+    sfw_frage_text: 'The gateway checks chip, version and checksum of the file, installs it and restarts. If the new firmware does not report to the server, it returns to the previous one by itself.',
     sfw_frage_server: 'The file goes to the server first; the gateway fetches it there. ', sfw_einspielen: 'Install and restart',
-    sfw_aelter: 'This version is older than the installed one ({0}).', sfw_falsch: 'The file is not a SmartFleet firmware package.', sfw_chip_falsch: 'The package is for another chip ({0}).',
-    sfw_uebertragen: 'Transferring firmware {0} …', sfw_an_gw: '{0} of {1} KB to the gateway', sfw_offen: 'The gateway checks the signature before writing and the checksum afterwards. Please keep the page open.',
+    sfw_aelter: 'This version is older than the installed one ({0}).', sfw_falsch: 'The file is not a SmartFleet firmware.', sfw_chip_falsch: 'The file is for another chip ({0}).',
+    sfw_uebertragen: 'Transferring firmware {0} …', sfw_an_gw: '{0} of {1} KB to the gateway', sfw_offen: 'The gateway checks chip and version before writing and the checksum afterwards. Please keep the page open.',
     sfw_zum_server: '{0} of {1} KB to the server', sfw_beim_server: 'at the server', sfw_holt: 'Gateway fetches the file', sfw_holt_kb: 'Gateway fetches the file: {0} of {1} KB',
     sfw_tab_offen: 'Please keep the tab open until the file is at the server.', sfw_eingespielt: 'Firmware {0} is installed. The gateway restarts …',
     fuss_ap: 'Setup Wi-Fi {0} · password see manual', fuss_reset: 'Factory reset: hold the button for 20 seconds',
@@ -298,8 +298,8 @@ const FEHLER = {
     fern_zeit: 'Keine Antwort vom Gateway. Der Befehl kann trotzdem noch ausgeführt werden.', fern_gesperrt: 'Das geht nur direkt am Gateway, nicht über die Fernwartung.',
     fern_ohne_k: 'Für Passwörter bitte die Fernwartung im Popup des Standorts neu öffnen.', fern_beendet: 'Die Fernwartung ist beendet.',
     host: 'Die Seite bitte über die IP-Adresse oder den Namen des Gateways (….local) öffnen.', pass_lang: 'Das Passwort darf höchstens 63 Byte lang sein (Umlaute zählen doppelt).',
-    paket_signatur: 'Firmwarepaket abgelehnt: Signatur ungültig. Die laufende Firmware bleibt.', paket_form: 'Die Datei ist kein gültiges SmartFleet-Firmwarepaket.',
-    paket_chip: 'Das Firmwarepaket ist für einen anderen Chip.', update_laeuft: 'Es läuft bereits ein Update.', paket_weg: 'Das Paket ist auf dem Server nicht mehr vorhanden. Bitte erneut einspielen.',
+    paket_form: 'Die Datei ist keine gültige SmartFleet-Firmware.',
+    paket_chip: 'Die Datei ist für einen anderen Chip.', update_laeuft: 'Es läuft bereits ein Update.', paket_weg: 'Das Paket ist auf dem Server nicht mehr vorhanden. Bitte erneut einspielen.',
     paket_stueck: 'Die Übertragung zum Server ist abgebrochen. Bitte erneut einspielen.', speicher: 'Dem Gateway fehlt gerade der Speicher dafür. Bitte später erneut versuchen.',
     klartext_abgelehnt: 'Das Passwort wurde nicht verschlüsselt übertragen und daher abgelehnt.', pass_k: 'Das Passwort ließ sich nicht entschlüsseln. Bitte die Fernwartung neu öffnen.', update_ausstehend: 'Eine neue Firmware wartet noch auf ihre erste Meldung an den Server; ein Neustart jetzt würde sie zurücknehmen. Bitte in ein bis zwei Minuten erneut versuchen.', pass_box: 'Das WLAN-Passwort ließ sich nicht entschlüsseln. Bitte die Seite neu laden.'
   },
@@ -322,8 +322,8 @@ const FEHLER = {
     fern_zeit: 'No answer from the gateway. The command may still be carried out.', fern_gesperrt: 'This is only possible directly at the gateway, not through remote maintenance.',
     fern_ohne_k: 'For passwords please reopen remote maintenance in the popup of the site.', fern_beendet: 'Remote maintenance has ended.',
     host: 'Please open the page via the IP address or the name of the gateway (….local).', pass_lang: 'The password may be at most 63 bytes long (non-ASCII characters count double).',
-    paket_signatur: 'Firmware package rejected: signature invalid. The running firmware stays.', paket_form: 'The file is not a valid SmartFleet firmware package.',
-    paket_chip: 'The firmware package is for another chip.', update_laeuft: 'An update is already running.', paket_weg: 'The package is no longer on the server. Please install it again.',
+    paket_form: 'The file is not a valid SmartFleet firmware.',
+    paket_chip: 'The file is for another chip.', update_laeuft: 'An update is already running.', paket_weg: 'The package is no longer on the server. Please install it again.',
     paket_stueck: 'The transfer to the server was interrupted. Please install it again.', speicher: 'The gateway is short of memory right now. Please try again later.',
     klartext_abgelehnt: 'The password was not transferred encrypted and was therefore rejected.', pass_k: 'The password could not be decrypted. Please reopen remote maintenance.', update_ausstehend: 'A new firmware is still waiting for its first report to the server; a restart now would roll it back. Please try again in a minute or two.', pass_box: 'The Wi-Fi password could not be decrypted. Please reload the page.'
   }
@@ -371,7 +371,7 @@ const MENUE = [
 const S = {
   status: null,
   fw: null,               // Firmware-Update laeuft: {quelle: 'update'|'datei', phase, ab, gesamt} (Spec P4b 16)
-  paket: null,            // gewaehltes Firmwarepaket: {name, groesse, v, chip, datum, roh, fehler, datei}
+  paket: null,            // gewaehlte Firmware-Datei: {name, groesse, v, chip, fehler, datei}
   modus: 'wlan',          // Stufe 1 / Taster-Modus: wlan | lan
   dhcp: true,
   netze: null,            // Scanliste
@@ -915,16 +915,15 @@ function sfwKarte() {
     return h + '</section>';
   }
   h += `<p class="unter">${t('sfw_unter')}</p><div class="feld"><label for="f_sfw">${t('sfw_feld')}</label>`
-    + `<input id="f_sfw" type="file" accept=".sfw${s.build === 'dev' ? ',.bin' : ''}"></div>`;
+    + `<input id="f_sfw" type="file" accept=".bin"></div>`;
   if (k && k.fehler) return h + `<div class="meldung fehler">${ICON.fehler}<p>${esc(k.fehler)}</p></div><div class="knoepfe">${knopf('sfw-frage', t('sfw_knopf'), '', 'disabled')}</div></section>`;
   if (!k) return h + `<div class="knoepfe">${knopf('sfw-frage', t('sfw_knopf'), '', 'disabled')}</div></section>`;
-  const datum = k.datum ? new Date(k.datum * 1000).toLocaleDateString(SPRACHE === 'de' ? 'de-DE' : 'en-GB') : '';
   h += `<dl class="ergebnis"><dt>${t('sfw_datei')}</dt><dd>${esc(k.name)}</dd>`
-    + (k.roh ? `<dt>${t('fwu_titel')}</dt><dd>${t('sfw_roh')}</dd>` : `<dt>${t('fwu_titel')}</dt><dd>${esc(k.v)}</dd><dt>${t('sfw_chip')}</dt><dd>${esc(k.chip)}</dd>`)
-    + `<dt>${t('sfw_groesse')}</dt><dd>${kb(k.groesse)} KB</dd>` + (datum ? `<dt>${t('sfw_erstellt')}</dt><dd>${esc(datum)}</dd>` : '') + '</dl>';
-  if (!k.roh && vergleiche(k.v, s.fw) < 0) h += `<div class="meldung warn">${ICON.fehler}<p>${t('sfw_aelter', esc(s.fw))}</p></div>`;
+    + `<dt>${t('fwu_titel')}</dt><dd>${esc(k.v)}</dd><dt>${t('sfw_chip')}</dt><dd>${esc(k.chip)}</dd>`
+    + `<dt>${t('sfw_groesse')}</dt><dd>${kb(k.groesse)} KB</dd></dl>`;
+  if (vergleiche(k.v, s.fw) < 0) h += `<div class="meldung warn">${ICON.fehler}<p>${t('sfw_aelter', esc(s.fw))}</p></div>`;
   if (u.ausstehend) return h + `<div class="meldung warn">${ICON.fehler}<p>${t('fwu_ausstehend', esc(s.fw))}</p></div></section>`;
-  return h + `<div class="rueckfrage" role="alertdialog" aria-labelledby="rf-sfw"><b id="rf-sfw">${k.roh ? t('sfw_frage_roh') : t('sfw_frage', esc(k.v))}</b>`
+  return h + `<div class="rueckfrage" role="alertdialog" aria-labelledby="rf-sfw"><b id="rf-sfw">${t('sfw_frage', esc(k.v))}</b>`
     + `<p>${FERN ? t('sfw_frage_server') : ''}${t('sfw_frage_text')}${FERN ? t('fwu_frage_fern') : ''}</p>`
     + `<div class="knoepfe">${knopf('sfw-zu', t('abbrechen'))}${knopf('sfw-ja', t('sfw_einspielen'), 'gefahr-voll')}</div></div></section>`;
 }
@@ -935,21 +934,19 @@ const vergleiche = (a, b) => {
   return 0;
 };
 
-/* Kopf des Pakets lesen, nur zur Anzeige - die Signatur prueft das Gateway */
+/* Kopf des Images lesen, nur zur Anzeige - Chip, Version und Pruefsumme prueft
+ * das Gateway: Image-Kopf (Chip ab Byte 12), Segmentkopf, esp_app_desc_t
+ * (Magic ab Byte 32, Version ab Byte 48) wie fm_gw_image_kopf() */
 async function paketLesen(datei) {
   const k = { name: datei.name || '', groesse: datei.size, datei };
-  const kopf = new Uint8Array(await datei.slice(0, 4096).arrayBuffer());
-  if (S.status.build === 'dev' && kopf[0] === 0xE9) return Object.assign(k, { roh: true });
-  const text = new TextDecoder().decode(kopf), z = text.split('\n');
-  try {
-    if (z.length < 3 || z[0] !== 'SFGW1') throw new Error('form');
-    const l = JSON.parse(new TextDecoder().decode(b64d(z[1].split('.')[0]))).versionen;
-    if (!Array.isArray(l) || l.length !== 1 || typeof l[0].v !== 'string') throw new Error('form');
-    if (l[0].chip !== S.status.chip) return Object.assign(k, { fehler: t('sfw_chip_falsch', esc(l[0].chip)) });
-    return Object.assign(k, { v: l[0].v, chip: l[0].chip, groesse: l[0].groesse, datum: l[0].datum });
-  } catch (e) {
-    return Object.assign(k, { fehler: t('sfw_falsch') });
-  }
+  const d = new Uint8Array(await datei.slice(0, 80).arrayBuffer());
+  const app = d.length === 80 && d[0] === 0xE9 && d[32] === 0x32 && d[33] === 0x54 && d[34] === 0xCD && d[35] === 0xAB;
+  const ende = app ? d.indexOf(0, 48) : -1;
+  const v = ende > 48 ? String.fromCharCode(...d.slice(48, ende)) : '';
+  if (!/^[\x21-\x7e]+$/.test(v)) return Object.assign(k, { fehler: t('sfw_falsch') });
+  const id = d[12] | d[13] << 8, chip = id === 9 ? 'esp32s3' : 'chip ' + id;
+  if (chip !== S.status.chip) return Object.assign(k, { fehler: t('sfw_chip_falsch', esc(chip)) });
+  return Object.assign(k, { v, chip });
 }
 
 /* Vor Ort: Upload mit Fortschritt (fetch kennt keinen) */

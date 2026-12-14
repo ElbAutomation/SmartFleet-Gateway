@@ -368,7 +368,7 @@ static void lauf(long long now, int interval, const cJSON *tcfg)
     esp_efuse_mac_get_default(mac);
     snprintf(idtxt, sizeof idtxt, "esp-%02X%02X%02X%02X%02X%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     cJSON *rec = fm_record_build(now, esp_kennzahlen(), liste, name, CONFIG_FM_FW_VERSION, idtxt);
-    /* Chip fuer die Wahl in der Versionsliste der Firmware (Spec 2026-10-06, 2.5) */
+    /* Chip fuer die Wahl der Firmware (Spec 2026-10-06, 2.5) */
     cJSON_AddStringToObject(rec, "lb_chip", CONFIG_IDF_TARGET);
     fm_agent_spool_anhaengen(rec);
     cJSON_Delete(rec);

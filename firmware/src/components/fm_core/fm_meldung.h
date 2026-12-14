@@ -85,7 +85,7 @@
     X(fw_update_wird_installiert_datei, "Firmware {1} wird installiert (Datei)") \
     X(fw_update_aktuell, "Firmware {1} ist aktuell") \
     X(fw_update_gescheitert, "Firmware-Update auf {1} gescheitert: {2}") \
-    X(fw_paket_abgelehnt, "Firmwarepaket abgelehnt: {1}") \
+    X(fw_paket_abgelehnt, "Firmware-Datei abgelehnt: {1}") \
     X(fw_zurueckgerollt, "Firmware {1} zurückgerollt, {2} läuft wieder") \
     X(fw_installiert, "Firmware {1} installiert") \
     X(fw_upd_download, "Download fehlgeschlagen") \
@@ -93,16 +93,13 @@
     X(fw_upd_bootpartition, "Startpartition nicht setzbar") \
     X(fw_upd_flash, "Schreiben in den Flash fehlgeschlagen") \
     X(fw_upd_groesse, "Größe stimmt nicht") \
-    X(fw_upd_hash, "Prüfsumme stimmt nicht") \
     X(fw_upd_image, "Image ungültig") \
     X(fw_upd_partition, "keine Update-Partition") \
-    X(fw_upd_paket_signatur, "Signatur des Pakets ungültig") \
-    X(fw_upd_paket_chip, "Paket für einen anderen Chip") \
-    X(fw_upd_paket_form, "Paket ungültig") \
-    X(fw_liste_signatur, "Signatur der Versionsliste ungültig") \
-    X(fw_liste_form, "Versionsliste ungültig") \
-    X(fw_liste_gross, "Versionsliste zu groß") \
-    X(fw_liste_netz, "Versionsliste nicht erreichbar") \
+    X(fw_upd_paket_chip, "Datei für einen anderen Chip") \
+    X(fw_upd_paket_form, "Datei ungültig") \
+    X(fw_upd_version, "Version der Datei passt nicht zum Release") \
+    X(fw_liste_form, "Neueste Version auf GitHub nicht lesbar") \
+    X(fw_liste_netz, "GitHub nicht erreichbar") \
     X(fw_neustart_absturz, "Neustart nach einem Absturz") \
     X(fw_neustart_iwdt, "Neustart durch den Interrupt-Watchdog") \
     X(fw_neustart_twdt, "Neustart durch den Task-Watchdog") \
