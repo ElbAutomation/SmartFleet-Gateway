@@ -62,8 +62,8 @@ Hinweise in der Bauanleitung beachten.
 
 ## Firmware
 
-`firmware/bin/smartfleet-gateway-1.1.3-xiao-esp32s3.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
-Anwendung) für den XIAO ESP32S3 Plus auf der Trägerplatine, Version 1.1.3.
+`firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
+Anwendung) für den XIAO ESP32S3 Plus auf der Trägerplatine, Version 2.0.0.
 Es wird ab Adresse `0x0` geschrieben.
 
 **Im Browser** (Chrome oder Edge): <https://espressif.github.io/esptool-js/>
@@ -73,7 +73,7 @@ angeben, *Program*.
 **Mit esptool:**
 
 ```sh
-esptool.py --chip esp32s3 write_flash 0x0 firmware/bin/smartfleet-gateway-1.1.3-xiao-esp32s3.bin
+esptool.py --chip esp32s3 write_flash 0x0 firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3.bin
 ```
 
 Erkennt der Rechner den XIAO nicht: BOOT-Taster halten, USB-C einstecken,
@@ -81,8 +81,9 @@ loslassen. Über USB allein hat das WIZ850io keinen Strom — LAN geht erst mit
 24 V an der Klemme.
 
 Nach dem Aufspielen erscheint das Einrichtungs-WLAN `SmartFleet-XXXX`; weiter
-im Handbuch. Weitere Versionen spielt das Gerät über das Netz ein; es nimmt
-nur Images an, die mit dem Schlüssel des Projekts signiert sind.
+im Handbuch. Weitere Versionen holt das Gerät selbst aus den Releases dieses
+Repositorys. Das Image `smartfleet-gateway-esp32s3-X.Y.Z.bin` eines Release
+lässt sich auf der Gateway-Seite auch von Hand hochladen.
 
 **Stand:** Die Firmware läuft auf einem ESP32-S3-Testboard. Auf der
 Trägerplatine ist sie noch nicht geprüft.
@@ -100,8 +101,9 @@ idf.py build merge-bin
 ```
 
 Das Gesamtimage liegt danach unter `build/merged-binary.bin` und wird wie oben
-ab `0x0` geschrieben. Ein selbst gebautes Image läuft wie das fertige; Updates
-über das Netz bekommt es weiterhin nur als signierte Images des Projekts.
+ab `0x0` geschrieben. Ein selbst gebautes Image läuft wie das fertige und holt
+Updates ebenso aus den Releases; die Quelle stellt `FM_UPDATE_REPO_URL` in
+`idf.py menuconfig` ein.
 
 ## Pinbelegung XIAO ↔ WIZ850io
 

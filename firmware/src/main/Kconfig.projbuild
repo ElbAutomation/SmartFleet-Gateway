@@ -2,7 +2,7 @@ menu "SmartFleet"
 
     config FM_FW_VERSION
         string "Firmware-Version"
-        default "1.1.3"
+        default "2.0.0"
         help
             X.Y.Z wie der Tag des Releases (vX.Y.Z). Muss gleich
             APP_PROJECT_VER in sdkconfig.defaults sein - das ist die Version im
