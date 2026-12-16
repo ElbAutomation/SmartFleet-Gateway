@@ -62,7 +62,7 @@ Hinweise in der Bauanleitung beachten.
 
 ## Firmware
 
-`firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
+`firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3_full.bin` ist ein vollständiges Image (Bootloader, Partitionstabelle,
 Anwendung) für den XIAO ESP32S3 Plus auf der Trägerplatine, Version 2.0.0.
 Es wird ab Adresse `0x0` geschrieben.
 
@@ -73,7 +73,7 @@ angeben, *Program*.
 **Mit esptool:**
 
 ```sh
-esptool.py --chip esp32s3 write_flash 0x0 firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3.bin
+esptool.py --chip esp32s3 write_flash 0x0 firmware/bin/smartfleet-gateway-2.0.0-xiao-esp32s3_full.bin
 ```
 
 Erkennt der Rechner den XIAO nicht: BOOT-Taster halten, USB-C einstecken,
@@ -82,7 +82,7 @@ loslassen. Über USB allein hat das WIZ850io keinen Strom — LAN geht erst mit
 
 Nach dem Aufspielen erscheint das Einrichtungs-WLAN `SmartFleet-XXXX`; weiter
 im Handbuch. Weitere Versionen holt das Gerät selbst aus den Releases dieses
-Repositorys. Das Image `smartfleet-gateway-esp32s3-X.Y.Z.bin` eines Release
+Repositorys. Das Update-Image `smartfleet-gateway-X.Y.Z-xiao-esp32s3.bin` eines Release
 lässt sich auf der Gateway-Seite auch von Hand hochladen.
 
 **Stand:** Die Firmware läuft auf einem ESP32-S3-Testboard. Auf der

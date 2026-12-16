@@ -163,12 +163,14 @@ static void aktiviert(const char *v, int datei)
     s_neustart_bereit = 1;
 }
 
-/* Image des Releases v<v> von GitHub. Das Asset leitet auf einen anderen
- * Host weiter; die Weiterleitungen folgen hier von Hand (open/read). */
+/* Update-Image des Releases v<v> von GitHub, Name wie im Release:
+ * smartfleet-gateway-<v>-xiao-<chip>.bin (das Gesamtimage endet auf
+ * _full.bin). Das Asset leitet auf einen anderen Host weiter; die
+ * Weiterleitungen folgen hier von Hand (open/read). */
 static int laden(const char *v, const char **grund)
 {
     char url[200];
-    snprintf(url, sizeof url, "%s/download/v%s/smartfleet-gateway-%s-%s.bin", REPO_URL, v, CONFIG_IDF_TARGET, v);
+    snprintf(url, sizeof url, "%s/download/v%s/smartfleet-gateway-%s-xiao-%s.bin", REPO_URL, v, v, CONFIG_IDF_TARGET);
     schreiber_t w;
     if (schreiben_start(&w, v, grund) != 0) return -1;
     esp_http_client_config_t cfg = { .url = url, .timeout_ms = 15000, .buffer_size = 4096, .buffer_size_tx = 2048 };
