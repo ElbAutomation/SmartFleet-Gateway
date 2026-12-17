@@ -48,6 +48,8 @@ static esp_err_t ereignis(esp_http_client_event_t *e)
             strncpy(c->a->sig, e->header_value, sizeof c->a->sig - 1);
         } else if (!strcasecmp(e->header_key, "Location")) {
             strncpy(c->a->location, e->header_value, sizeof c->a->location - 1);
+        } else if (!strcasecmp(e->header_key, "Retry-After")) {
+            strncpy(c->a->retry_after, e->header_value, sizeof c->a->retry_after - 1);
         }
     } else if (e->event_id == HTTP_EVENT_ON_DATA && e->data_len > 0 && c->strom) {
         if (esp_task_wdt_status(NULL) == ESP_OK) esp_task_wdt_reset();
@@ -315,6 +317,11 @@ void fm_http_post_sitzung_ende(fm_http_post_sitzung_t *s)
     if (!s) return;
     esp_http_client_cleanup(s->cl);
     free(s);
+}
+
+void fm_http_sitzung_trennen(fm_http_sitzung_t *s)
+{
+    if (s) esp_http_client_close(s->cl);
 }
 
 void fm_http_sitzung_ende(fm_http_sitzung_t *s)

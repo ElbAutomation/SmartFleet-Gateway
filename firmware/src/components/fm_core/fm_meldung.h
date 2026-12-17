@@ -18,6 +18,7 @@
     X(ms, "Miniserver {1}: {2}") \
     X(nicht_hochgeladen_grund, "nicht hochgeladen - {1}") \
     X(grund_anderes_gateway, "der Miniserver wird von einem anderen Gateway übertragen") \
+    X(grund_firewall, "die Application Firewall des Miniservers sperrt das Gateway (HTTP 429)") \
     X(grund_speicher_voll, "Speicherplatz des Standorts erschöpft") \
     X(grund_speicher_voll_stueck, "Speicherplatz des Standorts erschöpft (nach Stück {1})") \
     X(grund_uebertragung_stueck, "Übertragung fehlgeschlagen (Stück {1}, HTTP {2})") \

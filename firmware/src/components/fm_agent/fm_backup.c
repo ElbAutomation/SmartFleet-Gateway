@@ -15,6 +15,7 @@
 #include "fm_bkcat.h"
 #include "fm_bkfehl.h"
 #include "fm_cron.h"
+#include "fm_firewall.h"
 #include "fm_bkplan.h"
 #include "fm_projekt.h"
 #include "fm_sfx1.h"
@@ -52,6 +53,7 @@ static long long s_zuletzt = -1;          /* Bezugspunkt fuer den Zeitplan (RAM,
 static int s_offset;                      /* Versatz der Ortszeit, vom Miniserver */
 static long long s_offset_ts;
 static char s_letzt[190];
+static int s_fw_rest;                     /* Sekunden, die dieser Lauf noch auf die Firewall wartet */
 static size_t s_dp_cap;                   /* Dateipuffer des letzten Laufs (Status) */
 
 typedef struct { char *pfad; long long groesse; char datum[20]; } eintrag_t;
@@ -305,6 +307,32 @@ static int listenstrom(void *arg, const uint8_t *p, size_t n)
     return a->l->fehler ? -1 : 0;
 }
 
+/* Abruf im Strom; sperrt die Application Firewall des Miniservers (HTTP 429),
+ * die genannte Zeit abwarten und wiederholen. Der Rumpf einer 429 erreicht cb
+ * nicht, die Wiederholung beginnt also bei null. Kommt 429 zurueck, reicht das
+ * Budget des Laufs nicht: der Aufrufer bricht ab, denn die Sperre gilt fuer
+ * jede weitere Anfrage. */
+static int ms_strom(fm_http_sitzung_t *s, const char *pfad, int (*cb)(void *, const uint8_t *, size_t), void *arg,
+                    fm_http_antwort_t *a)
+{
+    for (;;) {
+        int rc = fm_http_sitzung_strom(s, pfad, cb, arg, a);
+        if (a->status != 429) return rc;
+        int sek = fm_fw_warten(&s_fw_rest, a->retry_after);
+        if (!sek) {
+            ESP_LOGW(TAG, "%s: HTTP 429, Application Firewall sperrt noch %d s - Abbruch (uebrig %d s)", pfad,
+                     fm_fw_wartezeit(a->retry_after), s_fw_rest);
+            return rc;
+        }
+        ESP_LOGW(TAG, "%s: HTTP 429, Application Firewall sperrt - Wiederholung in %d s", pfad, sek);
+        fm_http_sitzung_trennen(s);
+        for (int i = 0; i < sek; i++) {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            esp_task_wdt_reset();
+        }
+    }
+}
+
 static void auflisten(fm_http_sitzung_t *s, liste_t *l, const char *dirs[], int nd)
 {
     for (int i = nd - 1; i >= 0 && !l->fehler; i--) if (ordner_add(l, dirs[i], 0)) l->fehler = 1;
@@ -321,11 +349,12 @@ static void auflisten(fm_http_sitzung_t *s, liste_t *l, const char *dirs[], int 
             *a = (auflisten_t){ .l = l, .pfad = o.pfad, .tiefe = o.tiefe };
             fm_http_antwort_t r;
             esp_task_wdt_reset();
-            int ok = fm_http_sitzung_strom(s, url, listenstrom, a, &r) == 0 && r.status == 200;
+            int ok = ms_strom(s, url, listenstrom, a, &r) == 0 && r.status == 200;
             if (ok && !l->fehler) fm_bk_zerlegen_ende(&a->z, listenzeile, a);
             if (!ok && !l->fehler) {
                 /* wie das Plugin (fm_backup.pl): ein nicht lesbarer Ordner bricht ab */
-                grund_setzen(&l->grund, fm_m("fw_auflisten_http", 2, fm_mt(o.pfad), fm_mz(r.status)));
+                grund_setzen(&l->grund, r.status == 429 ? fm_m("grund_firewall", 0)
+                                                        : fm_m("fw_auflisten_http", 2, fm_mt(o.pfad), fm_mz(r.status)));
                 l->fehler = 1;
             }
         }
@@ -452,7 +481,14 @@ static void strom(int msno, const fm_ms_t *ms, fm_http_sitzung_t *s, liste_t *l,
             for (int v = 0; v < 2 && !ok; v++) {
                 dp.n = 0;
                 esp_task_wdt_reset();
-                ok = fm_http_sitzung_strom(s, url, an_puffer, &dp, &a) == 0 && a.status == 200;
+                ok = ms_strom(s, url, an_puffer, &dp, &a) == 0 && a.status == 200;
+                if (a.status == 429) break;
+            }
+            if (a.status == 429) {
+                /* nicht jede weitere Datei einzeln als "nicht gesichert" verbuchen */
+                grund_setzen(&h.grund, fm_m("grund_firewall", 0));
+                abbruch = 1;
+                break;
             }
             if (!ok) {
                 fm_bkf_add_http(&l->fehl, l->e[i].pfad, a.status);
@@ -492,11 +528,16 @@ static void strom(int msno, const fm_ms_t *ms, fm_http_sitzung_t *s, liste_t *l,
             if (h.plen && stueck_senden(&h, h.plen)) { abbruch = 1; break; }
             lesen_t r = { z, 0 };
             h.halten = 1;
-            int ok = fm_http_sitzung_strom(s, url, an_writer, &r, &a) == 0 && a.status == 200;
+            int ok = ms_strom(s, url, an_writer, &r, &a) == 0 && a.status == 200;
             h.halten = 0;
             if (dcap) {
                 dp.p = heap_caps_malloc(dcap, MALLOC_CAP_SPIRAM);
                 dp.cap = dp.p ? dcap : 0;
+            }
+            if (a.status == 429) {
+                grund_setzen(&h.grund, fm_m("grund_firewall", 0));
+                abbruch = 1;
+                break;
             }
             if (!ok && r.bytes == 0 && !h.fehler) {                                            /* wie das Plugin: Datei fehlt */
                 fm_7z_datei_weg(z);
@@ -604,6 +645,8 @@ static void sichern(int msno, const fm_ms_t *ms, int stats, int logs)
     fm_ms_basis(ms, basis, sizeof basis);
     fm_http_sitzung_t *s = fm_http_sitzung_neu(basis, ms->user, ms->pass);
     if (!s) { ohne_speicher(msno, "fw_fuer_verbindung", 0); return; }
+
+    s_fw_rest = FM_FW_BUDGET_S;
 
     /* 1. Auflisten */
     liste_t l = { 0 };

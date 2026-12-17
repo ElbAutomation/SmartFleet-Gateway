@@ -18,6 +18,7 @@ typedef struct {
     int abgeschnitten;    /* 1, wenn der Rumpf laenger als max war */
     char sig[100];        /* Header X-FM-Sig */
     char location[200];   /* Header Location */
+    char retry_after[16]; /* Header Retry-After (HTTP 429 der Application Firewall des Miniservers) */
 } fm_http_antwort_t;
 
 /* Basic Auth, wenn user gesetzt. tls_pruefen: 1 = Buendel, 0 = ohne. 0 ok (auch bei HTTP-Fehlerstatus). */
@@ -41,6 +42,9 @@ typedef struct fm_http_sitzung fm_http_sitzung_t;
 fm_http_sitzung_t *fm_http_sitzung_neu(const char *basis, const char *user, const char *pass);
 int  fm_http_sitzung_get(fm_http_sitzung_t *s, const char *pfad, size_t max, fm_http_antwort_t *a);
 void fm_http_sitzung_ende(fm_http_sitzung_t *s);
+/* Verbindung schliessen, die Sitzung bleibt: vor einer laengeren Pause - der
+ * Miniserver trennt sie sonst, und die naechste Abfrage scheitert. */
+void fm_http_sitzung_trennen(fm_http_sitzung_t *s);
 /* Wie fm_http_sitzung_get, der Rumpf einer 200-Antwort geht stueckweise an cb
  * (0 = weiter). a->len = Bytes, a->status. 0 ok, -1 Verbindung oder cb-Fehler. */
 int  fm_http_sitzung_strom(fm_http_sitzung_t *s, const char *pfad, int (*cb)(void *arg, const uint8_t *p, size_t n),

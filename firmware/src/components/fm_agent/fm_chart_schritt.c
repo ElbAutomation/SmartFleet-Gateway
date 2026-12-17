@@ -110,6 +110,10 @@ static const char *hole(void *ctx, int msno, const char *b, size_t *len)
     int rc = fm_http_sitzung_get(c->s, pfad, ALL_MAX, &c->a);
     c->hat_a = 1;
     esp_task_wdt_reset();
+    /* 404: Baustein nicht mehr im Programm - und ein Punkt bei der Application
+     * Firewall des Miniservers (fm_firewall.h) */
+    if (c->a.status == 404 || c->a.status == 429)
+        ESP_LOGW(TAG, "Miniserver %d: Baustein %s: HTTP %d", msno, b, c->a.status);
     if (rc != 0 || c->a.status != 200 || c->a.abgeschnitten || !c->a.body) return NULL;
     *len = c->a.len;
     return c->a.body;
